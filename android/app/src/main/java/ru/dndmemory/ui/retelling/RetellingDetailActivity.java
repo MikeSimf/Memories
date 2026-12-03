@@ -50,6 +50,7 @@ public class RetellingDetailActivity extends ru.dndmemory.ui.common.BottomNavAct
     private String campaignId;
     private NameIndex nameIndex = NameIndex.of(null);
     private RetellingRoom current;
+    private String chronicleDate;
 
     @Override
     protected void onCreate(@Nullable Bundle savedInstanceState) {
@@ -138,17 +139,9 @@ public class RetellingDetailActivity extends ru.dndmemory.ui.common.BottomNavAct
         binding.retellingTitle.setText(TextUtils.isEmpty(retelling.title)
                 ? getString(R.string.retelling_detail_title) : retelling.title);
 
-        StringBuilder meta = new StringBuilder();
-        if (!TextUtils.isEmpty(retelling.sessionDate)) {
-            meta.append(DateFormats.formatDate(retelling.sessionDate)).append(" · ");
-        }
-        meta.append(getString(R.string.retelling_edited,
-                DateFormats.formatIso(retelling.updatedAt)));
-        if (!TextUtils.isEmpty(retelling.authorEntityName)) {
-            meta.append(" · ").append(getString(R.string.retelling_author,
-                    retelling.authorEntityName));
-        }
-        binding.retellingMeta.setText(meta.toString());
+        chronicleDate = retelling.sessionDate;
+        renderMeta(retelling);
+        loadChronicleDate(retelling);
 
         if (retelling.body != null && retelling.body.matches("(?s).*<(p|div|h[1-6]|figure|img|blockquote|strong|em|ul|ol)\\b.*")) {
             binding.retellingBody.setText(renderHtml(retelling.body));
@@ -164,6 +157,37 @@ public class RetellingDetailActivity extends ru.dndmemory.ui.common.BottomNavAct
     }
 
     /** HTML статьи с рабочими ссылками [[Имя]]. */
+    private void renderMeta(@NonNull RetellingRoom retelling) {
+        StringBuilder meta = new StringBuilder();
+        if (!TextUtils.isEmpty(chronicleDate)) {
+            meta.append(DateFormats.formatDate(chronicleDate)).append(" · ");
+        }
+        meta.append(getString(R.string.retelling_edited,
+                DateFormats.formatIso(retelling.updatedAt)));
+        if (!TextUtils.isEmpty(retelling.authorEntityName)) {
+            meta.append(" · ").append(getString(R.string.retelling_author,
+                    retelling.authorEntityName));
+        }
+        binding.retellingMeta.setText(meta.toString());
+    }
+
+    private void loadChronicleDate(@NonNull RetellingRoom retelling) {
+        if (retelling.chronicleId == null || retelling.chronicleId.isEmpty()) return;
+        App.container(this).apiService().chronicles(campaignId).enqueue(new retrofit2.Callback<java.util.List<ru.dndmemory.data.remote.dto.ChronicleDto>>() {
+            @Override public void onResponse(@NonNull retrofit2.Call<java.util.List<ru.dndmemory.data.remote.dto.ChronicleDto>> call, @NonNull retrofit2.Response<java.util.List<ru.dndmemory.data.remote.dto.ChronicleDto>> response) {
+                if (response.body() == null) return;
+                for (ru.dndmemory.data.remote.dto.ChronicleDto chronicle : response.body()) {
+                    if (retelling.chronicleId.equals(chronicle.id) && chronicle.date != null) {
+                        chronicleDate = chronicle.date;
+                        runOnUiThread(() -> renderMeta(retelling));
+                        return;
+                    }
+                }
+            }
+            @Override public void onFailure(@NonNull retrofit2.Call<java.util.List<ru.dndmemory.data.remote.dto.ChronicleDto>> call, @NonNull Throwable t) { }
+        });
+    }
+
     private CharSequence renderHtml(String body) {
         java.util.regex.Matcher matcher = java.util.regex.Pattern
                 .compile("\\[\\[([^\\]|]+)(?:\\|([^\\]]+))?\\]\\]")

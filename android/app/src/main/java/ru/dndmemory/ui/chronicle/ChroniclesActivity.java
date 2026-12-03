@@ -81,13 +81,29 @@ public class ChroniclesActivity extends BaseCampaignActivity {
             row.setOrientation(LinearLayout.HORIZONTAL);
             row.setGravity(Gravity.CENTER_VERTICAL);
             row.setPadding(24, 18, 24, 18);
+            LinearLayout info = new LinearLayout(this);
+            info.setOrientation(LinearLayout.VERTICAL);
             TextView title = new TextView(this);
-            title.setText(item.name
-                    + "\n" + (item.date == null ? "" : DateFormats.formatFullDate(item.date))
-                    + (item.description == null || item.description.isEmpty() ? "" : "\n" + item.description)
-                    + "\n📖 " + item.retellings.size() + "   📍 " + item.points.size());
-            title.setTextSize(16);
-            row.addView(title, new LinearLayout.LayoutParams(0, LinearLayout.LayoutParams.WRAP_CONTENT, 1f));
+            title.setText(item.name);
+            title.setTextSize(18);
+            title.setTypeface(null, android.graphics.Typeface.BOLD);
+            info.addView(title);
+            TextView date = new TextView(this);
+            date.setText(DateFormats.formatFullDate(item.date));
+            date.setTextSize(13);
+            date.setTextColor(android.graphics.Color.parseColor("#6B6259"));
+            info.addView(date);
+            if (item.description != null && !item.description.isEmpty()) {
+                TextView description = new TextView(this);
+                description.setText(item.description);
+                description.setTextSize(14);
+                info.addView(description);
+            }
+            TextView marks = new TextView(this);
+            marks.setText("📖 " + item.retellings.size() + "   📍 " + item.points.size());
+            marks.setTextSize(12);
+            info.addView(marks);
+            row.addView(info, new LinearLayout.LayoutParams(0, LinearLayout.LayoutParams.WRAP_CONTENT, 1f));
             TextView open = new TextView(this);
             open.setText(R.string.chronicle_open);
             open.setTextColor(getResources().getColor(R.color.wiki_link, getTheme()));

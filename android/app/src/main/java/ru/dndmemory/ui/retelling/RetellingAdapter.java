@@ -104,6 +104,7 @@ public class RetellingAdapter extends RecyclerView.Adapter<RetellingAdapter.Rete
         chronicleDates.clear();
         if (names != null) chronicleNames.putAll(names);
         if (dates != null) chronicleDates.putAll(dates);
+        sortItems();
         notifyDataSetChanged();
     }
 
@@ -112,7 +113,18 @@ public class RetellingAdapter extends RecyclerView.Adapter<RetellingAdapter.Rete
         if (list != null) {
             items.addAll(list);
         }
+        sortItems();
         notifyDataSetChanged();
+    }
+
+    private void sortItems() {
+        items.sort((a, b) -> displayTitle(a).compareToIgnoreCase(displayTitle(b)));
+    }
+
+    private String displayTitle(RetellingRoom retelling) {
+        String chronicle = chronicleNames.get(retelling.chronicleId);
+        String title = TextUtils.isEmpty(retelling.title) ? "" : retelling.title;
+        return TextUtils.isEmpty(chronicle) ? title : chronicle + ". " + title;
     }
 
     @NonNull

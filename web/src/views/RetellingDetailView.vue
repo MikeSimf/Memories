@@ -2,7 +2,7 @@
 import { computed, ref, watch } from 'vue'
 import { useRoute, useRouter } from 'vue-router'
 
-import { errorMessage } from '@/api'
+import { chroniclesApi, errorMessage } from '@/api'
 import { OBJECT_CLASS_LABELS, RETELLING_STATUS_LABELS } from '@/api/types'
 import ConflictNotice from '@/components/ConflictNotice.vue'
 import ConfirmDialog from '@/components/ConfirmDialog.vue'
@@ -23,6 +23,20 @@ const item = computed(
   () => campaign.retellingItems.find((entry) => entry.id === retellingId.value) ?? null,
 )
 const published = computed(() => campaign.retellingById(retellingId.value))
+const chronicleDate = ref<string | null>(null)
+
+watch(
+  () => item.value?.chronicleId,
+  async (chronicleId) => {
+    chronicleDate.value = null
+    if (!chronicleId || !campaign.campaignId) return
+    try {
+      const chronicles = await chroniclesApi.list(campaign.campaignId)
+      chronicleDate.value = chronicles.find((chronicle) => chronicle.id === chronicleId)?.date ?? null
+    } catch { chronicleDate.value = null }
+  },
+  { immediate: true },
+)
 
 const canEdit = computed(() =>
   item.value ? (item.value.isDraft || campaign.canEditRetellingItem(retellingId.value)) : false,
@@ -165,7 +179,7 @@ async function keepLocal(): Promise<void> {
       />
 
       <div class="row faint">
-        <span v-if="item.sessionDate">Сессия: {{ formatDate(item.sessionDate) }}</span>
+        <span v-if="chronicleDate || item.sessionDate">Сессия: {{ formatDate(chronicleDate ?? item.sessionDate) }}</span>
         <span v-if="item.authorEntityName">
           От лица:
           <RouterLink
