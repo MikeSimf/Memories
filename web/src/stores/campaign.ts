@@ -203,7 +203,7 @@ export const useCampaignStore = defineStore('campaign', () => {
         authorEntityId: retelling.authorEntityId,
         authorEntityName: authorEntityName(retelling.authorEntityId, retelling.authorEntityName),
         updatedAt: retelling.updatedAt,
-        updatedBy: userName(retelling.updatedBy),
+        updatedBy: retelling.updatedByName || userName(retelling.updatedBy),
         revision: retelling.revision,
         dirty: retelling.dirty === 1,
         conflicted: retelling.conflict !== null,
@@ -597,8 +597,8 @@ export const useCampaignStore = defineStore('campaign', () => {
   }
 
   /** «кто изменил и когда» для карточки объекта. */
-  function changeSummary(item: { updatedBy: string; updatedAt: string }): string {
-    const who = userName(item.updatedBy)
+  function changeSummary(item: { updatedBy: string; updatedAt: string; updatedByName?: string }): string {
+    const who = item.updatedByName || userName(item.updatedBy)
     const when = formatRelative(item.updatedAt)
     return who === 'вы' ? `Вы изменили ${when}` : `${who} изменил(а) ${when}`
   }
