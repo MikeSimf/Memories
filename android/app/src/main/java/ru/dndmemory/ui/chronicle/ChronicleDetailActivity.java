@@ -63,7 +63,7 @@ public class ChronicleDetailActivity extends BaseCampaignActivity {
             content.addView(description);
         }
         TextView date = new TextView(this);
-        date.setText(item.date == null ? getString(R.string.chronicles_no_date) : formatDate(item.date));
+        date.setText(item.date == null ? getString(R.string.chronicles_no_date) : ru.dndmemory.util.DateFormats.formatFullDate(item.date));
         date.setTextSize(14);
         content.addView(date);
 

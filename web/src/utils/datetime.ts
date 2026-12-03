@@ -80,3 +80,15 @@ export function todayIso(): string {
 export function isValidIsoDate(value: string): boolean {
   return /^\d{4}-\d{2}-\d{2}$/.test(value)
 }
+
+const MONTHS_GENITIVE = ['января', 'февраля', 'марта', 'апреля', 'мая', 'июня', 'июля', 'августа', 'сентября', 'октября', 'ноября', 'декабря']
+const WEEKDAYS = ['воскресенье', 'понедельник', 'вторник', 'среда', 'четверг', 'пятница', 'суббота']
+
+/** «03.декабря.2026, среда» — дата хроники. */
+export function formatChronicleDate(value: string | null | undefined): string {
+  if (!value) return '—'
+  const [year, month, day] = value.slice(0, 10).split('-').map(Number)
+  if (!year || !month || !day) return '—'
+  const date = new Date(year, month - 1, day)
+  return `${String(day).padStart(2, '0')}.${MONTHS_GENITIVE[month - 1]}.${year}, ${WEEKDAYS[date.getDay()]}`
+}

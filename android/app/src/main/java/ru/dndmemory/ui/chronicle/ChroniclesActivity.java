@@ -20,6 +20,7 @@ import ru.dndmemory.data.remote.dto.ChronicleDto;
 import ru.dndmemory.ui.common.BaseCampaignActivity;
 import ru.dndmemory.ui.common.Nav;
 import ru.dndmemory.ui.common.ViewUtils;
+import ru.dndmemory.util.DateFormats;
 
 /** Список хроник кампании. */
 public class ChroniclesActivity extends BaseCampaignActivity {
@@ -82,9 +83,9 @@ public class ChroniclesActivity extends BaseCampaignActivity {
             row.setPadding(24, 18, 24, 18);
             TextView title = new TextView(this);
             title.setText(item.name
+                    + "\n" + (item.date == null ? "" : DateFormats.formatFullDate(item.date))
                     + (item.description == null || item.description.isEmpty() ? "" : "\n" + item.description)
-                    + "\n" + (item.date == null ? "" : date(item.date))
-                    + "   📖 " + item.retellings.size() + "   📍 " + item.points.size());
+                    + "\n📖 " + item.retellings.size() + "   📍 " + item.points.size());
             title.setTextSize(16);
             row.addView(title, new LinearLayout.LayoutParams(0, LinearLayout.LayoutParams.WRAP_CONTENT, 1f));
             TextView open = new TextView(this);

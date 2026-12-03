@@ -92,15 +92,18 @@ public class RetellingAdapter extends RecyclerView.Adapter<RetellingAdapter.Rete
 
     private final List<RetellingRoom> items = new ArrayList<>();
     private final java.util.Map<String, String> chronicleNames = new java.util.HashMap<>();
+    private final java.util.Map<String, String> chronicleDates = new java.util.HashMap<>();
     private final Listener listener;
 
     public RetellingAdapter(@NonNull Listener listener) {
         this.listener = listener;
     }
 
-    public void submitChronicles(java.util.Map<String, String> names) {
+    public void submitChronicles(java.util.Map<String, String> names, java.util.Map<String, String> dates) {
         chronicleNames.clear();
+        chronicleDates.clear();
         if (names != null) chronicleNames.putAll(names);
+        if (dates != null) chronicleDates.putAll(dates);
         notifyDataSetChanged();
     }
 
@@ -151,13 +154,14 @@ public class RetellingAdapter extends RecyclerView.Adapter<RetellingAdapter.Rete
                 meta.append(" · ").append(context.getString(R.string.retelling_changed_by, retelling.updatedByName));
             }
             ViewUtils.setTextOrGone(binding.itemRetellingMeta, meta.toString());
-            if (!TextUtils.isEmpty(retelling.sessionDate)) {
-                binding.itemRetellingSnippet.setText(DateFormats.formatDate(retelling.sessionDate));
-                binding.itemRetellingSnippet.setTextSize(17);
-                binding.itemRetellingSnippet.setTypeface(null, android.graphics.Typeface.BOLD);
-                binding.itemRetellingSnippet.setTextColor(android.graphics.Color.parseColor("#1F1B16"));
+            String chronicleDate = chronicleDates.get(retelling.chronicleId);
+            if (!TextUtils.isEmpty(chronicleDate)) {
+                binding.itemRetellingSnippet.setText(DateFormats.formatDate(chronicleDate));
+                binding.itemRetellingSnippet.setTextSize(13);
+                binding.itemRetellingSnippet.setTypeface(null, android.graphics.Typeface.NORMAL);
+                binding.itemRetellingSnippet.setTextColor(android.graphics.Color.parseColor("#6B6259"));
                 ViewUtils.show(binding.itemRetellingSnippet, true);
-            } else {
+            } else if (!TextUtils.isEmpty(retelling.sessionDate)) {
                 ViewUtils.show(binding.itemRetellingSnippet, false);
             }
 

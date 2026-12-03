@@ -107,4 +107,26 @@ public final class DateFormats {
         long days = hours / 24L;
         return days + " дн назад";
     }
+
+    /** «03.декабря.2026, среда» — полная дата хроники. */
+    public static String formatFullDate(@Nullable String value) {
+        if (value == null || value.length() < 10) return "";
+        try {
+            SimpleDateFormat source = new SimpleDateFormat(DATE_PATTERN, Locale.US);
+            source.setTimeZone(TimeZone.getTimeZone("UTC"));
+            Date date = source.parse(value.substring(0, 10));
+            if (date == null) return value;
+            String[] months = {"января","февраля","марта","апреля","мая","июня","июля","августа","сентября","октября","ноября","декабря"};
+            String[] weekdays = {"воскресенье","понедельник","вторник","среда","четверг","пятница","суббота"};
+            java.util.Calendar calendar = java.util.Calendar.getInstance(java.util.TimeZone.getTimeZone("UTC"));
+            calendar.setTime(date);
+            return String.format(Locale.US, "%02d.%s.%d, %s",
+                    calendar.get(java.util.Calendar.DAY_OF_MONTH),
+                    months[calendar.get(java.util.Calendar.MONTH)],
+                    calendar.get(java.util.Calendar.YEAR),
+                    weekdays[calendar.get(java.util.Calendar.DAY_OF_WEEK) - 1]);
+        } catch (ParseException ignored) {
+            return value;
+        }
+    }
 }

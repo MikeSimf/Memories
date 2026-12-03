@@ -546,7 +546,7 @@ const tabProgressLabel = computed(() =>
         >
           <div class="list-row__main">
             <div class="retelling-date">{{ retellingMeta(item).sessionDate ? formatDate(retellingMeta(item).sessionDate!) : 'дата не указана' }}</div>
-            <div class="list-row__title">
+            <div class="list-row__title retelling-title">
               {{ retellingTitle(item) }}
               <span
                 class="badge"
@@ -590,7 +590,8 @@ const tabProgressLabel = computed(() =>
   margin: 0;
 }
 .hero-color-square { display: inline-block; width: 16px; height: 16px; border-radius: 4px; margin-left: auto; border: 1px solid var(--border); }
-.retelling-date { font-size: 1.05rem; font-weight: 700; color: var(--text); margin-bottom: .2rem; }
+.retelling-date { font-size: .9rem; font-weight: 400; color: var(--text-muted); margin-bottom: .15rem; }
+.retelling-title { font-size: 1.35rem; font-weight: 700; }
 .tab-layout { display: grid; grid-template-columns: 220px minmax(0, 1fr); gap: 1.25rem; align-items: start; }
 .filters-panel { position: sticky; top: 1rem; display: grid; gap: .45rem; padding: 1rem; border: 1px solid var(--border); border-radius: 12px; background: var(--surface); }
 .filters-panel h3 { margin: 0 0 .35rem; font-size: 1rem; }

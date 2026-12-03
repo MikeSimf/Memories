@@ -1,13 +1,10 @@
 <script setup lang="ts">
 import { computed, onMounted, ref } from 'vue'
 import { useRoute, useRouter } from 'vue-router'
+import { formatChronicleDate } from '@/utils/datetime'
 
 import { chroniclesApi, errorMessage, type ChronicleDto } from '@/api'
-function chronicleDate(value: string | null): string {
-  if (!value) return 'без даты'
-  const [year, month, day] = value.slice(0, 10).split('-')
-  return `${day}.${month}.${year}`
-}
+
 
 const route = useRoute()
 const router = useRouter()
@@ -38,7 +35,7 @@ onMounted(async () => {
     <p v-if="error" class="notice notice--danger">{{ error }}</p>
     <div v-if="chronicle" class="stack">
       <h2 style="margin: 0">{{ chronicle.name }}</h2>
-      <p class="faint">{{ chronicleDate(chronicle.date) }}</p>
+      <p class="faint">{{ formatChronicleDate(chronicle.date) }}</p>
       <p v-if="chronicle.description">{{ chronicle.description }}</p>
 
       <div class="card stack">

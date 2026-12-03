@@ -5,7 +5,7 @@ import { useRoute, useRouter } from 'vue-router'
 import { chroniclesApi, errorMessage, type ChronicleDto } from '@/api'
 import EmptyState from '@/components/EmptyState.vue'
 import { useCampaignStore } from '@/stores/campaign'
-import { todayIso } from '@/utils/datetime'
+import { formatChronicleDate, todayIso } from '@/utils/datetime'
 
 const route = useRoute()
 const router = useRouter()
@@ -31,11 +31,7 @@ async function load(): Promise<void> {
   }
 }
 
-function chronicleDate(value: string | null): string {
-  if (!value) return 'без даты'
-  const [year, month, day] = value.slice(0, 10).split('-')
-  return `${day}.${month}.${year}`
-}
+
 
 
 
@@ -69,8 +65,8 @@ onMounted(load)
       <article v-for="item in chronicles" :key="item.id" class="card row row--between chronicle-row">
         <div class="stack" style="gap: .2rem">
           <strong>{{ item.name }}</strong>
+          <span class="chronicle-row__date">{{ formatChronicleDate(item.date) }}</span>
           <span v-if="item.description" class="chronicle-row__desc">{{ item.description }}</span>
-          <span class="faint">{{ chronicleDate(item.date) }}</span>
         </div>
         <div class="row chronicle-row__marks">
           <span :title="item.retellings.length > 0 ? 'есть истории' : 'нет историй'">📖 {{ item.retellings.length }}</span>

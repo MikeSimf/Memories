@@ -92,8 +92,9 @@ public class RetellingListFragment extends Fragment
         App.container(requireContext()).apiService().chronicles(campaignId).enqueue(new retrofit2.Callback<java.util.List<ChronicleDto>>() {
             @Override public void onResponse(@NonNull retrofit2.Call<java.util.List<ChronicleDto>> call, @NonNull retrofit2.Response<java.util.List<ChronicleDto>> response) {
                 java.util.Map<String, String> names = new java.util.HashMap<>();
-                if (response.body() != null) for (ChronicleDto chronicle : response.body()) names.put(chronicle.id, chronicle.name);
-                if (getView() != null) requireActivity().runOnUiThread(() -> adapter.submitChronicles(names));
+                java.util.Map<String, String> dates = new java.util.HashMap<>();
+                if (response.body() != null) for (ChronicleDto chronicle : response.body()) { names.put(chronicle.id, chronicle.name); dates.put(chronicle.id, chronicle.date); }
+                if (getView() != null) requireActivity().runOnUiThread(() -> adapter.submitChronicles(names, dates));
             }
             @Override public void onFailure(@NonNull retrofit2.Call<java.util.List<ChronicleDto>> call, @NonNull Throwable t) { }
         });
