@@ -167,6 +167,11 @@ public interface ApiService {
             @retrofit2.http.Path("heroId") String heroId,
             @retrofit2.http.Path("injuryId") String injuryId);
 
+    @POST("api/campaigns/{campaignId}/chronicles")
+    Call<ru.dndmemory.data.remote.dto.ChronicleDto> createChronicle(
+            @retrofit2.http.Path("campaignId") String campaignId,
+            @retrofit2.http.Body java.util.Map<String, Object> body);
+
     @GET("api/campaigns/{campaignId}/chronicles")
     Call<java.util.List<ru.dndmemory.data.remote.dto.ChronicleDto>> chronicles(
             @retrofit2.http.Path("campaignId") String campaignId);

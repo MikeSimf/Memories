@@ -129,6 +129,18 @@ const routes: RouteRecordRaw[] = [
         redirect: (to) => ({ name: 'campaign-tab', params: { campaignId: to.params.campaignId, tab: 'characters' } }),
       },
       {
+        path: 'chronicles/new',
+        name: 'campaign-chronicle-new',
+        component: () => import('@/views/ChronicleEditView.vue'),
+        meta: { title: 'Новая хроника' },
+      },
+      {
+        path: 'chronicles/:chronicleId/edit',
+        name: 'campaign-chronicle-edit',
+        component: () => import('@/views/ChronicleEditView.vue'),
+        meta: { title: 'Правка хроники' },
+      },
+      {
         path: 'chronicles/:chronicleId',
         name: 'campaign-chronicle',
         component: () => import('@/views/ChronicleDetailView.vue'),

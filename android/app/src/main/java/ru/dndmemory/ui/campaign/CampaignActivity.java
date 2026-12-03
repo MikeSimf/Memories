@@ -77,6 +77,9 @@ public class CampaignActivity extends BottomNavActivity implements CampaignHost 
                     case "heroes":
                     case "materials":
                     case "retellings":
+                    case "chronicles":
+                    case "quests":
+                    case "maps":
                         binding.campaignPager.setCurrentItem(indexForTab(key), true);
                         return true;
                     case "home":
@@ -126,6 +129,15 @@ public class CampaignActivity extends BottomNavActivity implements CampaignHost 
         if ("materials".equals(tab)) {
             return 5;
         }
+        if ("chronicles".equals(tab)) {
+            return 6;
+        }
+        if ("quests".equals(tab)) {
+            return 7;
+        }
+        if ("maps".equals(tab)) {
+            return 8;
+        }
         return 0;
     }
 
@@ -142,6 +154,12 @@ public class CampaignActivity extends BottomNavActivity implements CampaignHost 
                 return "retellings";
             case 5:
                 return "materials";
+            case 6:
+                return "chronicles";
+            case 7:
+                return "quests";
+            case 8:
+                return "maps";
             default:
                 return "characters";
         }

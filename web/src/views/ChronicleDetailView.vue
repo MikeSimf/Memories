@@ -33,6 +33,7 @@ onMounted(async () => {
   <section class="stack">
     <div class="row">
       <button class="btn btn--sm" type="button" @click="router.push({ name: 'campaign-chronicles', params: { campaignId } })">← К хроникам</button>
+      <button class="btn btn--sm btn--primary" type="button" @click="router.push({ name: 'campaign-chronicle-edit', params: { campaignId, chronicleId } })">Изменить</button>
     </div>
     <p v-if="error" class="notice notice--danger">{{ error }}</p>
     <div v-if="chronicle" class="stack">

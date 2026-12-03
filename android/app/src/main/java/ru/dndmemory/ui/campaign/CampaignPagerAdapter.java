@@ -15,7 +15,7 @@ import ru.dndmemory.ui.material.MaterialsFragment;
  */
 public class CampaignPagerAdapter extends FragmentStateAdapter {
 
-    public static final int TAB_COUNT = 6;
+    public static final int TAB_COUNT = 9;
 
     public CampaignPagerAdapter(@NonNull FragmentActivity activity) {
         super(activity);
@@ -35,6 +35,12 @@ public class CampaignPagerAdapter extends FragmentStateAdapter {
                 return new ru.dndmemory.ui.retelling.RetellingListFragment();
             case 5:
                 return new MaterialsFragment();
+            case 6:
+                return CampaignSectionFragment.newInstance(CampaignSectionFragment.MODE_CHRONICLES);
+            case 7:
+                return CampaignSectionFragment.newInstance(CampaignSectionFragment.MODE_QUESTS);
+            case 8:
+                return CampaignSectionFragment.newInstance(CampaignSectionFragment.MODE_MAPS);
             case 0:
             default:
                 return EntityListFragment.newInstance(EntityType.CHARACTER.name());

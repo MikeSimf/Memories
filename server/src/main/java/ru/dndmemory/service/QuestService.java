@@ -169,9 +169,20 @@ public class QuestService {
     }
 
     private Member requireMember(UUID campaignId, UUID userId) {
-        return members.findByCampaignIdAndUserId(campaignId, userId)
+        Member member = members.findByCampaignIdAndUserId(campaignId, userId)
                 .filter(m -> m.getStatus() == ru.dndmemory.domain.MemberStatus.ACTIVE)
-                .orElseThrow(() -> ApiException.forbidden("Нет доступа к кампании"));
+                .orElse(null);
+        if (member != null) return member;
+        if (users.findById(userId).map(u -> u.isSuperuser()).orElse(false)) {
+            Member synthetic = new Member();
+            synthetic.setId(new UUID(0L, 0L));
+            synthetic.setCampaignId(campaignId);
+            synthetic.setUserId(userId);
+            synthetic.setRole(MemberRole.OWNER);
+            synthetic.setStatus(ru.dndmemory.domain.MemberStatus.ACTIVE);
+            return synthetic;
+        }
+        throw ApiException.forbidden("Нет доступа к кампании");
     }
 
     private void requireWriter(UUID campaignId, UUID userId) {
