@@ -283,9 +283,11 @@ const serverRetellings = ref(new Map<string, { chronicleId: string | null; sessi
 const chronicleNames = computed(() => new Map(chronicles.value.map((item) => [item.id, item.name])))
 
 function retellingMeta(item: { id: string; chronicleId?: string | null; sessionDate?: string | null }): { chronicleId: string | null; sessionDate: string | null } {
+  const chronicleId = item.chronicleId ?? serverRetellings.value.get(item.id)?.chronicleId ?? null
+  const chronicle = chronicleId ? chronicles.value.find((entry) => entry.id === chronicleId) : null
   return {
-    chronicleId: item.chronicleId ?? serverRetellings.value.get(item.id)?.chronicleId ?? null,
-    sessionDate: item.sessionDate ?? serverRetellings.value.get(item.id)?.sessionDate ?? null,
+    chronicleId,
+    sessionDate: chronicle?.date ?? item.sessionDate ?? serverRetellings.value.get(item.id)?.sessionDate ?? null,
   }
 }
 
