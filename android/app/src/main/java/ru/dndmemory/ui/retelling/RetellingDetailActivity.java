@@ -35,6 +35,12 @@ import ru.dndmemory.util.WikiMarkdown;
 
 import androidx.core.text.HtmlCompat;
 
+import android.text.Spannable;
+import android.text.SpannableStringBuilder;
+import android.text.style.ClickableSpan;
+import android.text.style.URLSpan;
+import android.view.View;
+
 /** Чтение пересказа с живыми ссылками [[Имя]]. */
 public class RetellingDetailActivity extends ru.dndmemory.ui.common.BottomNavActivity {
 
@@ -145,7 +151,7 @@ public class RetellingDetailActivity extends ru.dndmemory.ui.common.BottomNavAct
         binding.retellingMeta.setText(meta.toString());
 
         if (retelling.body != null && retelling.body.matches("(?s).*<(p|div|h[1-6]|figure|img|blockquote|strong|em|ul|ol)\\b.*")) {
-            binding.retellingBody.setText(HtmlCompat.fromHtml(retelling.body, HtmlCompat.FROM_HTML_MODE_COMPACT));
+            binding.retellingBody.setText(renderHtml(retelling.body));
         } else {
             binding.retellingBody.setText(WikiMarkdown.render(this, retelling.body,
                     name -> nameIndex.idFor(name), this::onWikiLinkClick));
@@ -155,6 +161,40 @@ public class RetellingDetailActivity extends ru.dndmemory.ui.common.BottomNavAct
 
         bindLinks(retelling);
         ViewUtils.show(binding.retellingConflictBar, retelling.hasConflict());
+    }
+
+    /** HTML статьи с рабочими ссылками [[Имя]]. */
+    private CharSequence renderHtml(String body) {
+        java.util.regex.Matcher matcher = java.util.regex.Pattern
+                .compile("\\[\\[([^\\]|]+)(?:\\|([^\\]]+))?\\]\\]")
+                .matcher(body);
+        StringBuffer buffer = new StringBuffer();
+        while (matcher.find()) {
+            String name = matcher.group(1).trim();
+            String label = matcher.group(2) == null ? name : matcher.group(2).trim();
+            String id = nameIndex.idFor(name);
+            String replacement = id == null
+                    ? label
+                    : "<a href=\"wiki://" + id + "\">" + label + "</a>";
+            matcher.appendReplacement(buffer, java.util.regex.Matcher.quoteReplacement(replacement));
+        }
+        matcher.appendTail(buffer);
+        SpannableStringBuilder text = new SpannableStringBuilder(
+                HtmlCompat.fromHtml(buffer.toString(), HtmlCompat.FROM_HTML_MODE_COMPACT));
+        for (URLSpan span : text.getSpans(0, text.length(), URLSpan.class)) {
+            String url = span.getURL();
+            if (url == null || !url.startsWith("wiki://")) continue;
+            String id = url.substring("wiki://".length());
+            int start = text.getSpanStart(span);
+            int end = text.getSpanEnd(span);
+            text.removeSpan(span);
+            text.setSpan(new ClickableSpan() {
+                @Override public void onClick(@NonNull View widget) {
+                    Nav.openEntity(RetellingDetailActivity.this, campaignId, id);
+                }
+            }, start, end, Spannable.SPAN_EXCLUSIVE_EXCLUSIVE);
+        }
+        return text;
     }
 
     private void onWikiLinkClick(@Nullable String targetId, @NonNull String name, boolean resolved) {

@@ -156,6 +156,7 @@ public final class Mappers {
         room.createdByName = dto.createdByName;
         room.updatedBy = dto.updatedBy;
         room.updatedByName = dto.updatedByName;
+        room.updatedByName = dto.updatedByName;
         room.revision = dto.revision;
         room.createdAt = dto.createdAt;
         room.updatedAt = dto.updatedAt;
@@ -329,6 +330,7 @@ public final class Mappers {
         dto.links = room.links == null ? new ArrayList<EntityLink>() : room.links;
         dto.createdBy = room.createdBy;
         dto.updatedBy = room.updatedBy;
+        dto.updatedByName = room.updatedByName;
         dto.revision = room.revision;
         dto.createdAt = room.createdAt;
         dto.updatedAt = room.updatedAt;
@@ -373,6 +375,7 @@ public final class Mappers {
         room.authorEntityId = dto.authorEntityId;
         room.authorEntityName = dto.authorEntityName;
         room.sessionDate = dto.sessionDate;
+        room.chronicleId = dto.chronicleId;
         room.status = dto.status == null ? "PUBLISHED" : dto.status;
         room.links = dto.links == null ? new ArrayList<EntityLink>() : new ArrayList<>(dto.links);
         room.revision = dto.revision;
@@ -398,6 +401,7 @@ public final class Mappers {
         dto.authorEntityId = room.authorEntityId;
         dto.authorEntityName = room.authorEntityName;
         dto.sessionDate = room.sessionDate;
+        dto.chronicleId = room.chronicleId;
         dto.status = room.status == null ? "PUBLISHED" : room.status;
         dto.links = room.links == null ? new ArrayList<EntityLink>() : room.links;
         dto.revision = room.revision;

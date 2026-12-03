@@ -19,6 +19,7 @@ import ru.dndmemory.R;
 import ru.dndmemory.data.local.entity.CampaignRoom;
 import ru.dndmemory.data.local.entity.RetellingDraftRoom;
 import ru.dndmemory.data.local.entity.RetellingRoom;
+import ru.dndmemory.data.remote.dto.ChronicleDto;
 import ru.dndmemory.databinding.FragmentRetellingListBinding;
 import ru.dndmemory.ui.campaign.CampaignViewModel;
 import ru.dndmemory.ui.common.CampaignHost;
@@ -84,6 +85,18 @@ public class RetellingListFragment extends Fragment
             Nav.createRetelling(requireContext(), campaignId);
         });
         observe();
+        loadChronicles(campaignId);
+    }
+
+    private void loadChronicles(String campaignId) {
+        App.container(requireContext()).apiService().chronicles(campaignId).enqueue(new retrofit2.Callback<java.util.List<ChronicleDto>>() {
+            @Override public void onResponse(@NonNull retrofit2.Call<java.util.List<ChronicleDto>> call, @NonNull retrofit2.Response<java.util.List<ChronicleDto>> response) {
+                java.util.Map<String, String> names = new java.util.HashMap<>();
+                if (response.body() != null) for (ChronicleDto chronicle : response.body()) names.put(chronicle.id, chronicle.name);
+                if (getView() != null) requireActivity().runOnUiThread(() -> adapter.submitChronicles(names));
+            }
+            @Override public void onFailure(@NonNull retrofit2.Call<java.util.List<ChronicleDto>> call, @NonNull Throwable t) { }
+        });
     }
 
     private void observe() {

@@ -85,6 +85,8 @@
     <string name="chronicles_no_date">без даты</string>
     <string name="chronicle_team">вся команда</string>
     <string name="chronicle_teleport">телепорт</string>
+    <string name="retelling_no_chronicle">Без хроники</string>
+    <string name="retelling_changed_by">изменил(а): %1$s</string>
     <string name="attr_life_status">Статус</string>
     <string name="life_alive">Жив</string>
     <string name="life_dead">Мёртв</string>

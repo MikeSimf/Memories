@@ -91,10 +91,17 @@ public class RetellingAdapter extends RecyclerView.Adapter<RetellingAdapter.Rete
     }
 
     private final List<RetellingRoom> items = new ArrayList<>();
+    private final java.util.Map<String, String> chronicleNames = new java.util.HashMap<>();
     private final Listener listener;
 
     public RetellingAdapter(@NonNull Listener listener) {
         this.listener = listener;
+    }
+
+    public void submitChronicles(java.util.Map<String, String> names) {
+        chronicleNames.clear();
+        if (names != null) chronicleNames.putAll(names);
+        notifyDataSetChanged();
     }
 
     public void submitList(List<RetellingRoom> list) {
@@ -137,18 +144,12 @@ public class RetellingAdapter extends RecyclerView.Adapter<RetellingAdapter.Rete
                     ? context.getString(R.string.retelling_detail_title) : retelling.title);
 
             StringBuilder meta = new StringBuilder();
-            if (!TextUtils.isEmpty(retelling.sessionDate)) {
-                meta.append(DateFormats.formatDate(retelling.sessionDate));
-            }
-            if (!TextUtils.isEmpty(retelling.authorEntityName)) {
-                if (meta.length() > 0) {
-                    meta.append(" · ");
-                }
-                meta.append(context.getString(R.string.retelling_author, retelling.authorEntityName));
+            meta.append(chronicleNames.getOrDefault(retelling.chronicleId, context.getString(R.string.retelling_no_chronicle)));
+            if (!TextUtils.isEmpty(retelling.updatedByName)) {
+                meta.append(" · ").append(context.getString(R.string.retelling_changed_by, retelling.updatedByName));
             }
             ViewUtils.setTextOrGone(binding.itemRetellingMeta, meta.toString());
-            ViewUtils.setTextOrGone(binding.itemRetellingSnippet,
-                    WikiMarkdown.plainText(retelling.body));
+            ViewUtils.show(binding.itemRetellingSnippet, false);
 
             if (retelling.hasConflict()) {
                 binding.itemRetellingStatus.setText(R.string.retelling_conflict);

@@ -20,11 +20,13 @@ public class RetellingDto {
     public String authorEntityName;
     /** yyyy-MM-dd */
     public String sessionDate;
+    public String chronicleId;
     public String status;
     public List<EntityLink> links = new ArrayList<>();
     public long revision;
     public String createdBy;
     public String updatedBy;
+    public String updatedByName;
     public String createdAt;
     public String updatedAt;
     public boolean deleted;
