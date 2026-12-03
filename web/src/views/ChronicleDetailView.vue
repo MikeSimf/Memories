@@ -36,7 +36,7 @@ onMounted(async () => {
     <div v-if="chronicle" class="stack">
       <h2 style="margin: 0">{{ chronicle.name }}</h2>
       <p class="faint">{{ formatChronicleDate(chronicle.date) }}</p>
-      <p v-if="chronicle.description">{{ chronicle.description }}</p>
+      <p v-if="chronicle.description" class="chronicle-full-desc">{{ chronicle.description }}</p>
 
       <div class="card stack">
         <h3>Истории</h3>
