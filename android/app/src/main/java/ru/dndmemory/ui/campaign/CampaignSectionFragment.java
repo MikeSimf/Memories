@@ -101,8 +101,8 @@ public class CampaignSectionFragment extends Fragment {
                 @Override public void onResponse(@NonNull Call<List<ChronicleDto>> call, @NonNull Response<List<ChronicleDto>> response) {
                     List<Row> rows = new ArrayList<>();
                     if (response.body() != null) for (ChronicleDto item : response.body()) {
-                        String sub = item.date == null ? "" : formatDate(item.date);
-                        if (item.description != null && !item.description.isEmpty()) sub = item.description + (sub.isEmpty() ? "" : " · " + sub);
+                        String sub = item.date == null ? "" : ru.dndmemory.util.DateFormats.formatFullDate(item.date);
+                        if (item.description != null && !item.description.isEmpty()) sub = sub + (sub.isEmpty() ? "" : "\n") + item.description;
                         rows.add(new Row(item.name, sub, () -> Nav.openChronicle(requireContext(), campaignId, item.id)));
                     }
                     show(rows);

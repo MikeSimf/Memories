@@ -118,7 +118,12 @@ public class RetellingAdapter extends RecyclerView.Adapter<RetellingAdapter.Rete
     }
 
     private void sortItems() {
-        items.sort((a, b) -> displayTitle(a).compareToIgnoreCase(displayTitle(b)));
+        items.sort((a, b) -> {
+            String leftDate = chronicleDates.containsKey(a.chronicleId) ? chronicleDates.get(a.chronicleId) : a.sessionDate;
+            String rightDate = chronicleDates.containsKey(b.chronicleId) ? chronicleDates.get(b.chronicleId) : b.sessionDate;
+            int byDate = (rightDate == null ? "" : rightDate).compareTo(leftDate == null ? "" : leftDate);
+            return byDate != 0 ? byDate : displayTitle(a).compareToIgnoreCase(displayTitle(b));
+        });
     }
 
     private String displayTitle(RetellingRoom retelling) {

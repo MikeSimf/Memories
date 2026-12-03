@@ -13,8 +13,8 @@ spring:
 dnd:
   # Проверка обновлений приложения: эти данные отдаёт GET /api/app/latest
   app:
-    latest-version-code: 109
-    latest-version-name: 1.0.108
+    latest-version-code: 111
+    latest-version-name: 1.0.110
     min-version-code: 4
     apk-url: https://test-dnd-memory.imikea.ru/dnd-memory.apk
     notes: "Даты и сортировка историй"

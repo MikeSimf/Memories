@@ -204,7 +204,12 @@ const visibleRetellings = computed(() => {
   const list = [...filteredRetellings.value]
   const direction = sortAsc.value ? 1 : -1
   list.sort((a, b) => {
-    if (sortField.value === 'name') return retellingTitle(a).localeCompare(retellingTitle(b), 'ru') * direction
+    if (tab.value === 'retellings') {
+      const left = retellingMeta(a).sessionDate ?? a.updatedAt
+      const right = retellingMeta(b).sessionDate ?? b.updatedAt
+      return right.localeCompare(left) * direction
+    }
+    if (sortField.value === 'name') return a.title.localeCompare(b.title, 'ru') * direction
     const left = sortField.value === 'createdAt' ? (a.createdAt ?? '') : (a.updatedAt ?? '')
     const right = sortField.value === 'createdAt' ? (b.createdAt ?? '') : (b.updatedAt ?? '')
     return left.localeCompare(right) * direction
