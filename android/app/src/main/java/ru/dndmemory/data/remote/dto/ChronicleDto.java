@@ -7,6 +7,7 @@ import java.util.List;
 public class ChronicleDto {
     public String id;
     public String name;
+    public String description;
     public String date;
     public List<RetellingRef> retellings = new ArrayList<>();
     public List<Point> points = new ArrayList<>();

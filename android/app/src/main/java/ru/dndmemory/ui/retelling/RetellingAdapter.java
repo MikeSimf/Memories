@@ -140,8 +140,10 @@ public class RetellingAdapter extends RecyclerView.Adapter<RetellingAdapter.Rete
 
         void bind(@NonNull final RetellingRoom retelling) {
             Context context = itemView.getContext();
-            binding.itemRetellingTitle.setText(TextUtils.isEmpty(retelling.title)
-                    ? context.getString(R.string.retelling_detail_title) : retelling.title);
+            String chronicleName = chronicleNames.get(retelling.chronicleId);
+            String storyTitle = TextUtils.isEmpty(retelling.title)
+                    ? context.getString(R.string.retelling_detail_title) : retelling.title;
+            binding.itemRetellingTitle.setText(TextUtils.isEmpty(chronicleName) ? storyTitle : chronicleName + ". " + storyTitle);
 
             StringBuilder meta = new StringBuilder();
             meta.append(chronicleNames.getOrDefault(retelling.chronicleId, context.getString(R.string.retelling_no_chronicle)));

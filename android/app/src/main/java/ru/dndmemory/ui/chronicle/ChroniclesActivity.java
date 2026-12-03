@@ -74,7 +74,9 @@ public class ChroniclesActivity extends BaseCampaignActivity {
             row.setGravity(Gravity.CENTER_VERTICAL);
             row.setPadding(24, 18, 24, 18);
             TextView title = new TextView(this);
-            title.setText(item.name + "\n" + (item.date == null ? "" : date(item.date))
+            title.setText(item.name
+                    + (item.description == null || item.description.isEmpty() ? "" : "\n" + item.description)
+                    + "\n" + (item.date == null ? "" : date(item.date))
                     + "   📖 " + item.retellings.size() + "   📍 " + item.points.size());
             title.setTextSize(16);
             row.addView(title, new LinearLayout.LayoutParams(0, LinearLayout.LayoutParams.WRAP_CONTENT, 1f));

@@ -7,6 +7,8 @@ import android.text.TextUtils;
 import android.text.method.LinkMovementMethod;
 import android.view.MenuItem;
 import android.view.View;
+import android.widget.LinearLayout;
+import android.widget.TextView;
 
 import androidx.annotation.NonNull;
 import androidx.annotation.Nullable;
@@ -31,6 +33,7 @@ import ru.dndmemory.ui.common.Nav;
 import ru.dndmemory.ui.common.ViewModelFactory;
 import ru.dndmemory.ui.common.ViewUtils;
 import ru.dndmemory.ui.common.WikiLinkEditor;
+import ru.dndmemory.data.remote.dto.ChronicleDto;
 import ru.dndmemory.util.AppExecutors;
 import ru.dndmemory.util.DateFormats;
 import ru.dndmemory.util.WikiMarkdown;
@@ -49,6 +52,8 @@ public class RetellingEditActivity extends ru.dndmemory.ui.common.BottomNavActiv
 
     private NameIndex nameIndex = NameIndex.of(null);
     private List<EntityRoom> heroes = new ArrayList<>();
+    private final List<ChronicleDto> chronicles = new ArrayList<>();
+    private String selectedChronicleId;
 
     @Override
     protected void onCreate(@Nullable Bundle savedInstanceState) {
@@ -82,7 +87,15 @@ public class RetellingEditActivity extends ru.dndmemory.ui.common.BottomNavActiv
         // Ввод ссылок: «[[» сразу закрывается, после трёх букв — подсказки.
         WikiLinkEditor.attach(binding.retellingEditBodyInput, () -> nameIndex.names());
 
-        binding.retellingEditDateInput.setOnClickListener(v -> showDatePicker());
+        binding.retellingEditChronicleInput.addTextChangedListener(new android.text.TextWatcher() {
+            @Override public void beforeTextChanged(CharSequence s, int start, int count, int after) { }
+            @Override public void onTextChanged(CharSequence s, int start, int before, int count) { }
+            @Override public void afterTextChanged(android.text.Editable s) {
+                selectedChronicleId = null;
+                showChronicleSuggestions(s == null ? "" : s.toString());
+            }
+        });
+        loadChronicles();
         binding.retellingEditSaveDraft.setOnClickListener(v -> {
             collect();
             viewModel.saveDraft();
@@ -117,8 +130,8 @@ public class RetellingEditActivity extends ru.dndmemory.ui.common.BottomNavActiv
             RetellingDraftRoom draft = state.draft;
             binding.retellingEditTitleInput.setText(draft.title);
             binding.retellingEditBodyInput.setText(draft.body);
-            binding.retellingEditDateInput.setText(
-                    TextUtils.isEmpty(draft.sessionDate) ? DateFormats.todayDate() : draft.sessionDate);
+            selectedChronicleId = draft.chronicleId;
+            binding.retellingEditChronicleInput.setText(chronicleName(draft.chronicleId));
             setupAuthorDropdown(draft.authorEntityId);
         });
 
@@ -174,17 +187,59 @@ public class RetellingEditActivity extends ru.dndmemory.ui.common.BottomNavActiv
         return nameIndex.idFor(value);
     }
 
-    private void showDatePicker() {
-        Calendar calendar = Calendar.getInstance();
-        long parsed = DateFormats.parseIso(text(binding.retellingEditDateInput.getText()) + "T00:00:00.000Z");
-        if (parsed > 0) {
-            calendar.setTimeInMillis(parsed);
+
+    private String chronicleName(String id) {
+        if (id == null) return "";
+        for (ChronicleDto item : chronicles) if (id.equals(item.id)) return item.name == null ? "" : item.name;
+        return "";
+    }
+
+    private void loadChronicles() {
+        App.container(this).apiService().chronicles(campaignId).enqueue(new retrofit2.Callback<List<ChronicleDto>>() {
+            @Override public void onResponse(@NonNull retrofit2.Call<List<ChronicleDto>> call, @NonNull retrofit2.Response<List<ChronicleDto>> response) {
+                List<ChronicleDto> body = response.body();
+                runOnUiThread(() -> {
+                    chronicles.clear();
+                    if (body != null) chronicles.addAll(body);
+                    if (selectedChronicleId != null) binding.retellingEditChronicleInput.setText(chronicleName(selectedChronicleId));
+                });
+            }
+            @Override public void onFailure(@NonNull retrofit2.Call<List<ChronicleDto>> call, @NonNull Throwable t) { }
+        });
+    }
+
+    private void showChronicleSuggestions(String query) {
+        LinearLayout box = binding.retellingEditChronicleSuggestions;
+        box.removeAllViews();
+        String needle = query == null ? "" : query.trim().toLowerCase(new Locale("ru"));
+        if (needle.length() < 3) { box.setVisibility(View.GONE); return; }
+        List<ChronicleDto> matches = new ArrayList<>();
+        for (ChronicleDto item : chronicles) {
+            if (item.name != null && item.name.toLowerCase(new Locale("ru")).contains(needle)) matches.add(item);
         }
-        new DatePickerDialog(this, (view, year, month, dayOfMonth) -> {
-            String value = String.format(Locale.US, "%04d-%02d-%02d", year, month + 1, dayOfMonth);
-            binding.retellingEditDateInput.setText(value);
-        }, calendar.get(Calendar.YEAR), calendar.get(Calendar.MONTH),
-                calendar.get(Calendar.DAY_OF_MONTH)).show();
+        matches.sort((a, b) -> b.name.compareToIgnoreCase(a.name));
+        int count = Math.min(5, matches.size());
+        for (int i = 0; i < count; i++) {
+            ChronicleDto item = matches.get(i);
+            android.widget.Button row = new android.widget.Button(this);
+            row.setAllCaps(false);
+            row.setText(item.name + (item.date == null ? "" : "  ·  " + DateFormats.formatDate(item.date)));
+            row.setBackgroundColor(Color.TRANSPARENT);
+            row.setOnClickListener(v -> {
+                selectedChronicleId = item.id;
+                binding.retellingEditChronicleInput.setText(item.name);
+                binding.retellingEditChronicleInput.setSelection(item.name.length());
+                box.setVisibility(View.GONE);
+            });
+            box.addView(row);
+        }
+        if (matches.size() > 5) {
+            TextView more = new TextView(this);
+            more.setText("…");
+            more.setPadding(24, 4, 24, 4);
+            box.addView(more);
+        }
+        box.setVisibility(View.VISIBLE);
     }
 
     private void wrapSelection(String prefix, String suffix) {
@@ -224,7 +279,10 @@ public class RetellingEditActivity extends ru.dndmemory.ui.common.BottomNavActiv
     private void collect() {
         viewModel.setTitle(text(binding.retellingEditTitleInput.getText()));
         viewModel.setBody(text(binding.retellingEditBodyInput.getText()));
-        viewModel.setSessionDate(text(binding.retellingEditDateInput.getText()));
+        ChronicleDto selected = null;
+        for (ChronicleDto item : chronicles) if (item.id != null && item.id.equals(selectedChronicleId)) selected = item;
+        viewModel.setChronicleId(selectedChronicleId);
+        viewModel.setSessionDate(selected == null ? null : selected.date);
         viewModel.setAuthorEntityId(selectedAuthorId());
     }
 

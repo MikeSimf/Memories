@@ -24,6 +24,7 @@ public class ChronicleService {
     public static class ChronicleDto {
         public String id;
         public String name;
+        public String description;
         public String date;
         public List<RetellingRef> retellings = new ArrayList<>();
         public List<PointDto> points = new ArrayList<>();
@@ -51,6 +52,7 @@ public class ChronicleService {
 
     public static class ChronicleRequest {
         public String name;
+        public String description;
         public LocalDate date;
     }
 
@@ -73,6 +75,7 @@ public class ChronicleService {
                     ChronicleDto dto = new ChronicleDto();
                     dto.id = rs.getString("id");
                     dto.name = rs.getString("name");
+                    dto.description = rs.getString("description");
                     dto.date = rs.getString("session_date");
                     result.add(dto);
                 }, campaignId);
@@ -89,6 +92,7 @@ public class ChronicleService {
                     ChronicleDto x = new ChronicleDto();
                     x.id = rs.getString("id");
                     x.name = rs.getString("name");
+                    x.description = rs.getString("description");
                     x.date = rs.getString("session_date");
                     return x;
                 }, id, campaignId);
@@ -132,8 +136,8 @@ public class ChronicleService {
         permissions.require(permissions.requireMember(campaignId, userId), Permissions.ENTITY_WRITE);
         if (request.name == null || request.name.trim().isEmpty()) throw ApiException.validation("Укажите название хроники");
         UUID id = UUID.randomUUID();
-        jdbc.update("insert into chronicles (id, campaign_id, name, session_date, created_by, updated_by) values (?, ?, ?, ?, ?, ?)",
-                id, campaignId, request.name.trim(), request.date, userId, userId);
+        jdbc.update("insert into chronicles (id, campaign_id, name, description, session_date, created_by, updated_by) values (?, ?, ?, ?, ?, ?, ?)",
+                id, campaignId, request.name.trim(), request.description, request.date, userId, userId);
         return get(campaignId, id, userId);
     }
 
@@ -141,8 +145,8 @@ public class ChronicleService {
     public ChronicleDto update(UUID campaignId, UUID id, UUID userId, ChronicleRequest request) {
         permissions.require(permissions.requireMember(campaignId, userId), Permissions.ENTITY_WRITE);
         if (request.name == null || request.name.trim().isEmpty()) throw ApiException.validation("Укажите название хроники");
-        int rows = jdbc.update("update chronicles set name = ?, session_date = ?, updated_by = ?, updated_at = now() "
-                + "where id = ? and campaign_id = ? and deleted = false", request.name.trim(), request.date, userId, id, campaignId);
+        int rows = jdbc.update("update chronicles set name = ?, description = ?, session_date = ?, updated_by = ?, updated_at = now() "
+                + "where id = ? and campaign_id = ? and deleted = false", request.name.trim(), request.description, request.date, userId, id, campaignId);
         if (rows == 0) throw ApiException.notFound("Хроника не найдена");
         return get(campaignId, id, userId);
     }

@@ -30,6 +30,7 @@ public class RetellingDraftRoom {
     public String body;
     public String authorEntityId;
     public String sessionDate;
+    public String chronicleId;
     public long baseRevision;
     public String updatedAt;
 

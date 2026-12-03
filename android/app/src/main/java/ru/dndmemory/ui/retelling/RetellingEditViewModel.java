@@ -148,6 +148,12 @@ public class RetellingEditViewModel extends ViewModel {
         }
     }
 
+    public void setChronicleId(@Nullable String chronicleId) {
+        if (draft != null) {
+            draft.chronicleId = chronicleId;
+        }
+    }
+
     public void setSessionDate(@Nullable String date) {
         if (draft != null) {
             draft.sessionDate = date == null ? "" : date.trim();

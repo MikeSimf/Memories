@@ -624,10 +624,10 @@ export const chroniclesApi = {
   get(campaignId: string, id: string): Promise<import('./types').ChronicleDto> {
     return apiClient.request({ path: `/api/campaigns/${encodeURIComponent(campaignId)}/chronicles/${encodeURIComponent(id)}` })
   },
-  create(campaignId: string, body: { name: string; date: string | null }): Promise<import('./types').ChronicleDto> {
+  create(campaignId: string, body: { name: string; description: string | null; date: string | null }): Promise<import('./types').ChronicleDto> {
     return apiClient.request({ method: 'POST', path: `/api/campaigns/${encodeURIComponent(campaignId)}/chronicles`, body })
   },
-  update(campaignId: string, id: string, body: { name: string; date: string | null }): Promise<import('./types').ChronicleDto> {
+  update(campaignId: string, id: string, body: { name: string; description: string | null; date: string | null }): Promise<import('./types').ChronicleDto> {
     return apiClient.request({ method: 'PATCH', path: `/api/campaigns/${encodeURIComponent(campaignId)}/chronicles/${encodeURIComponent(id)}`, body })
   },
   remove(campaignId: string, id: string): Promise<void> {

@@ -57,6 +57,11 @@ public class ChronicleDetailActivity extends BaseCampaignActivity {
         if (item == null) return;
         toolbar.setTitle(item.name);
         content.removeAllViews();
+        if (item.description != null && !item.description.isEmpty()) {
+            TextView description = text(item.description);
+            description.setTextSize(15);
+            content.addView(description);
+        }
         TextView date = new TextView(this);
         date.setText(item.date == null ? getString(R.string.chronicles_no_date) : formatDate(item.date));
         date.setTextSize(14);

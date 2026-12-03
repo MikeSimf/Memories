@@ -1033,6 +1033,7 @@ export interface ChroniclePointDto {
 export interface ChronicleDto {
   id: string
   name: string
+  description: string | null
   date: string | null
   retellings: Array<{ id: string; title: string }>
   points: ChroniclePointDto[]

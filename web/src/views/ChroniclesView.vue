@@ -16,6 +16,7 @@ const error = ref<string | null>(null)
 const editing = ref<ChronicleDto | null>(null)
 const name = ref('')
 const date = ref('')
+const description = ref('')
 
 async function load(): Promise<void> {
   loading.value = true
@@ -38,12 +39,14 @@ function chronicleDate(value: string | null): string {
 function startCreate(): void {
   editing.value = { id: '', name: '', date: todayIso(), retellings: [], points: [] }
   name.value = ''
+  description.value = ''
   date.value = todayIso()
 }
 
 function startEdit(item: ChronicleDto): void {
   editing.value = item
   name.value = item.name
+  description.value = item.description ?? ''
   date.value = item.date ?? ''
 }
 
@@ -53,8 +56,8 @@ async function save(): Promise<void> {
     return
   }
   try {
-    if (editing.value?.id) await chroniclesApi.update(campaignId.value, editing.value.id, { name: name.value.trim(), date: date.value || null })
-    else await chroniclesApi.create(campaignId.value, { name: name.value.trim(), date: date.value || null })
+    if (editing.value?.id) await chroniclesApi.update(campaignId.value, editing.value.id, { name: name.value.trim(), description: description.value.trim() || null, date: date.value || null })
+    else await chroniclesApi.create(campaignId.value, { name: name.value.trim(), description: description.value.trim() || null, date: date.value || null })
     editing.value = null
     await load()
   } catch (caught) {
@@ -90,6 +93,7 @@ onMounted(load)
       <article v-for="item in chronicles" :key="item.id" class="card row row--between chronicle-row">
         <div class="stack" style="gap: .2rem">
           <strong>{{ item.name }}</strong>
+          <span v-if="item.description" class="chronicle-row__desc">{{ item.description }}</span>
           <span class="faint">{{ chronicleDate(item.date) }}</span>
         </div>
         <div class="row chronicle-row__marks">
@@ -107,6 +111,10 @@ onMounted(load)
       <div class="field">
         <label class="field__label" for="chronicle-name">Название</label>
         <input id="chronicle-name" v-model="name" class="input" type="text" />
+      </div>
+      <div class="field">
+        <label class="field__label" for="chronicle-description">Описание</label>
+        <textarea id="chronicle-description" v-model="description" class="textarea" rows="3" />
       </div>
       <div class="field">
         <label class="field__label" for="chronicle-date">Дата</label>

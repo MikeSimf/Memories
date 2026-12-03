@@ -92,6 +92,7 @@ public class RetellingRepository {
         draft.body = "";
         draft.authorEntityId = authorEntityId;
         draft.sessionDate = DateFormats.todayDate();
+        draft.chronicleId = null;
         draft.baseRevision = 0L;
         draft.updatedAt = DateFormats.nowIso();
         return draft;
@@ -107,6 +108,7 @@ public class RetellingRepository {
         draft.body = published.body;
         draft.authorEntityId = published.authorEntityId;
         draft.sessionDate = published.sessionDate;
+        draft.chronicleId = published.chronicleId;
         draft.baseRevision = published.revision;
         draft.updatedAt = DateFormats.nowIso();
         return draft;
@@ -153,6 +155,7 @@ public class RetellingRepository {
             room.body = draft.body;
             room.authorEntityId = draft.authorEntityId;
             room.sessionDate = draft.sessionDate;
+            room.chronicleId = draft.chronicleId;
             room.status = "PUBLISHED";
             room.updatedAt = now;
             room.dirty = true;

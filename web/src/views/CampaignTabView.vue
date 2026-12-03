@@ -18,7 +18,7 @@ import MembersPanel from '@/components/MembersPanel.vue'
 import SearchBox from '@/components/SearchBox.vue'
 import { genderSymbol } from '@/types/gender'
 import { matchesText, objectMatchesQuery } from '@/db/search'
-import { cardsApi, type CardTemplateDto } from '@/api'
+import { cardsApi, chroniclesApi, type CardTemplateDto, type ChronicleDto } from '@/api'
 import { useCampaignStore } from '@/stores/campaign'
 import { formatDate, formatRelative } from '@/utils/datetime'
 
@@ -278,7 +278,18 @@ async function loadCards(): Promise<void> {
 }
 
 watch(filteredObjects, () => { void loadCards() })
-onMounted(() => { void loadCards() })
+const chronicles = ref<ChronicleDto[]>([])
+const chronicleNames = computed(() => new Map(chronicles.value.map((item) => [item.id, item.name])))
+
+function retellingTitle(item: { title: string; chronicleId?: string | null }): string {
+  const chronicle = item.chronicleId ? chronicleNames.value.get(item.chronicleId) : null
+  return chronicle ? `${chronicle}. ${item.title || 'Без названия'}` : (item.title || 'Без названия')
+}
+
+onMounted(() => {
+  void loadCards()
+  if (campaign.campaignId) void chroniclesApi.list(campaign.campaignId).then((items) => { chronicles.value = items }).catch(() => undefined)
+})
 
 /** Полоска слева: тип виден сразу, ещё до чтения бейджа. */
 function typeCardClass(object: LocalObject): string {
@@ -515,7 +526,7 @@ const tabProgressLabel = computed(() =>
         >
           <div class="list-row__main">
             <div class="list-row__title">
-              {{ item.title || 'Без названия' }}
+              {{ retellingTitle(item) }}
               <span
                 class="badge"
                 :class="item.status === 'DRAFT' ? 'badge--warning' : 'badge--success'"
