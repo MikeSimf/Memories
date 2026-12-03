@@ -151,7 +151,15 @@ public class RetellingAdapter extends RecyclerView.Adapter<RetellingAdapter.Rete
                 meta.append(" · ").append(context.getString(R.string.retelling_changed_by, retelling.updatedByName));
             }
             ViewUtils.setTextOrGone(binding.itemRetellingMeta, meta.toString());
-            ViewUtils.show(binding.itemRetellingSnippet, false);
+            if (!TextUtils.isEmpty(retelling.sessionDate)) {
+                binding.itemRetellingSnippet.setText(DateFormats.formatDate(retelling.sessionDate));
+                binding.itemRetellingSnippet.setTextSize(17);
+                binding.itemRetellingSnippet.setTypeface(null, android.graphics.Typeface.BOLD);
+                binding.itemRetellingSnippet.setTextColor(android.graphics.Color.parseColor("#1F1B16"));
+                ViewUtils.show(binding.itemRetellingSnippet, true);
+            } else {
+                ViewUtils.show(binding.itemRetellingSnippet, false);
+            }
 
             if (retelling.hasConflict()) {
                 binding.itemRetellingStatus.setText(R.string.retelling_conflict);

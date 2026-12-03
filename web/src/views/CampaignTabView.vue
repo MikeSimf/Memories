@@ -18,7 +18,7 @@ import MembersPanel from '@/components/MembersPanel.vue'
 import SearchBox from '@/components/SearchBox.vue'
 import { genderSymbol } from '@/types/gender'
 import { matchesText, objectMatchesQuery } from '@/db/search'
-import { cardsApi, chroniclesApi, type CardTemplateDto, type ChronicleDto } from '@/api'
+import { cardsApi, chroniclesApi, retellingsApi, type CardTemplateDto, type ChronicleDto } from '@/api'
 import { useCampaignStore } from '@/stores/campaign'
 import { formatDate, formatRelative } from '@/utils/datetime'
 
@@ -204,7 +204,7 @@ const visibleRetellings = computed(() => {
   const list = [...filteredRetellings.value]
   const direction = sortAsc.value ? 1 : -1
   list.sort((a, b) => {
-    if (sortField.value === 'name') return a.title.localeCompare(b.title, 'ru') * direction
+    if (sortField.value === 'name') return retellingTitle(a).localeCompare(retellingTitle(b), 'ru') * direction
     const left = sortField.value === 'createdAt' ? (a.createdAt ?? '') : (a.updatedAt ?? '')
     const right = sortField.value === 'createdAt' ? (b.createdAt ?? '') : (b.updatedAt ?? '')
     return left.localeCompare(right) * direction
@@ -279,17 +279,35 @@ async function loadCards(): Promise<void> {
 
 watch(filteredObjects, () => { void loadCards() })
 const chronicles = ref<ChronicleDto[]>([])
+const serverRetellings = ref(new Map<string, { chronicleId: string | null; sessionDate: string | null }>())
 const chronicleNames = computed(() => new Map(chronicles.value.map((item) => [item.id, item.name])))
 
-function retellingTitle(item: { title: string; chronicleId?: string | null }): string {
-  const chronicle = item.chronicleId ? chronicleNames.value.get(item.chronicleId) : null
+function retellingMeta(item: { id: string; chronicleId?: string | null; sessionDate?: string | null }): { chronicleId: string | null; sessionDate: string | null } {
+  return {
+    chronicleId: item.chronicleId ?? serverRetellings.value.get(item.id)?.chronicleId ?? null,
+    sessionDate: item.sessionDate ?? serverRetellings.value.get(item.id)?.sessionDate ?? null,
+  }
+}
+
+function retellingTitle(item: { id: string; title: string; chronicleId?: string | null; sessionDate?: string | null }): string {
+  const meta = retellingMeta(item)
+  const chronicle = meta.chronicleId ? chronicleNames.value.get(meta.chronicleId) : null
   return chronicle ? `${chronicle}. ${item.title || 'Без названия'}` : (item.title || 'Без названия')
 }
 
-onMounted(() => {
-  void loadCards()
-  if (campaign.campaignId) void chroniclesApi.list(campaign.campaignId).then((items) => { chronicles.value = items }).catch(() => undefined)
-})
+async function loadChronicles(): Promise<void> {
+  if (!campaign.campaignId) return
+  try {
+    chronicles.value = await chroniclesApi.list(campaign.campaignId)
+    const page = await retellingsApi.list(campaign.campaignId, { limit: 500 })
+    const items = Array.isArray(page) ? page : page.items
+    serverRetellings.value = new Map(items.map((item) => [item.id, { chronicleId: item.chronicleId ?? null, sessionDate: item.sessionDate ?? null }]))
+  } catch { chronicles.value = [] }
+}
+
+watch(() => campaign.campaignId, () => { void loadChronicles() }, { immediate: true })
+
+onMounted(() => { void loadCards() })
 
 /** Полоска слева: тип виден сразу, ещё до чтения бейджа. */
 function typeCardClass(object: LocalObject): string {
@@ -525,6 +543,7 @@ const tabProgressLabel = computed(() =>
           :to="{ name: 'retelling-detail', params: { campaignId: campaign.campaignId, retellingId: item.id } }"
         >
           <div class="list-row__main">
+            <div class="retelling-date">{{ retellingMeta(item).sessionDate ? formatDate(retellingMeta(item).sessionDate!) : 'дата не указана' }}</div>
             <div class="list-row__title">
               {{ retellingTitle(item) }}
               <span
@@ -537,7 +556,6 @@ const tabProgressLabel = computed(() =>
               <span v-if="item.conflicted" class="badge badge--danger">расхождение</span>
             </div>
             <div class="faint">
-              <span v-if="item.sessionDate">сессия {{ formatDate(item.sessionDate) }} · </span>
               <span v-if="item.authorEntityName">от лица {{ item.authorEntityName }} · </span>
               {{ item.updatedBy }}, {{ formatRelative(item.updatedAt) }}
             </div>
@@ -570,6 +588,7 @@ const tabProgressLabel = computed(() =>
   margin: 0;
 }
 .hero-color-square { display: inline-block; width: 16px; height: 16px; border-radius: 4px; margin-left: auto; border: 1px solid var(--border); }
+.retelling-date { font-size: 1.05rem; font-weight: 700; color: var(--text); margin-bottom: .2rem; }
 .tab-layout { display: grid; grid-template-columns: 220px minmax(0, 1fr); gap: 1.25rem; align-items: start; }
 .filters-panel { position: sticky; top: 1rem; display: grid; gap: .45rem; padding: 1rem; border: 1px solid var(--border); border-radius: 12px; background: var(--surface); }
 .filters-panel h3 { margin: 0 0 .35rem; font-size: 1rem; }

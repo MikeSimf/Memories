@@ -24,6 +24,9 @@ import ru.dndmemory.ui.common.ViewUtils;
 /** Список хроник кампании. */
 public class ChroniclesActivity extends BaseCampaignActivity {
     private LinearLayout list;
+    private androidx.swiperefreshlayout.widget.SwipeRefreshLayout refresh;
+
+    @Override protected String navActiveKey() { return "chronicles"; }
 
     @Override protected void onCreate(@Nullable Bundle savedInstanceState) {
         super.onCreate(savedInstanceState);
@@ -32,13 +35,17 @@ public class ChroniclesActivity extends BaseCampaignActivity {
         root.setOrientation(LinearLayout.VERTICAL);
         Toolbar toolbar = new Toolbar(this);
         toolbar.setTitle(R.string.chronicles_title);
-        toolbar.setNavigationIcon(androidx.appcompat.R.drawable.abc_ic_ab_back_material);
-        toolbar.setNavigationOnClickListener(v -> finish());
         root.addView(toolbar);
         list = new LinearLayout(this);
         list.setOrientation(LinearLayout.VERTICAL);
         list.setPadding(24, 12, 24, 24);
-        root.addView(list);
+        android.widget.ScrollView scroll = new android.widget.ScrollView(this);
+        scroll.addView(list);
+        refresh = new androidx.swiperefreshlayout.widget.SwipeRefreshLayout(this);
+        refresh.setOnRefreshListener(this::load);
+        refresh.addView(scroll);
+        root.addView(refresh, new LinearLayout.LayoutParams(
+                LinearLayout.LayoutParams.MATCH_PARENT, LinearLayout.LayoutParams.MATCH_PARENT));
         setContentView(root);
         load();
     }
@@ -46,10 +53,10 @@ public class ChroniclesActivity extends BaseCampaignActivity {
     private void load() {
         App.container(this).apiService().chronicles(campaignId).enqueue(new Callback<List<ChronicleDto>>() {
             @Override public void onResponse(@NonNull Call<List<ChronicleDto>> call, @NonNull Response<List<ChronicleDto>> response) {
-                runOnUiThread(() -> render(response.body()));
+                runOnUiThread(() -> { if (refresh != null) refresh.setRefreshing(false); render(response.body()); });
             }
             @Override public void onFailure(@NonNull Call<List<ChronicleDto>> call, @NonNull Throwable t) {
-                runOnUiThread(() -> ViewUtils.toast(ChroniclesActivity.this, R.string.maps_load_failed));
+                runOnUiThread(() -> { if (refresh != null) refresh.setRefreshing(false); ViewUtils.toast(ChroniclesActivity.this, R.string.maps_load_failed); });
             }
         });
     }

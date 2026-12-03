@@ -25,6 +25,9 @@ import ru.dndmemory.ui.common.ViewUtils;
 public class MapsActivity extends BaseCampaignActivity {
 
     private LinearLayout list;
+    private androidx.swiperefreshlayout.widget.SwipeRefreshLayout refresh;
+
+    @Override protected String navActiveKey() { return "maps"; }
 
     @Override
     protected void onCreate(@Nullable Bundle savedInstanceState) {
@@ -34,13 +37,16 @@ public class MapsActivity extends BaseCampaignActivity {
         root.setOrientation(LinearLayout.VERTICAL);
         Toolbar toolbar = new Toolbar(this);
         toolbar.setTitle(R.string.maps_title);
-        toolbar.setNavigationIcon(androidx.appcompat.R.drawable.abc_ic_ab_back_material);
-        toolbar.setNavigationOnClickListener(v -> finish());
         root.addView(toolbar);
         list = new LinearLayout(this);
         list.setOrientation(LinearLayout.VERTICAL);
         list.setPadding(24, 16, 24, 16);
-        root.addView(list, new LinearLayout.LayoutParams(
+        android.widget.ScrollView scroll = new android.widget.ScrollView(this);
+        scroll.addView(list);
+        refresh = new androidx.swiperefreshlayout.widget.SwipeRefreshLayout(this);
+        refresh.setOnRefreshListener(this::load);
+        refresh.addView(scroll);
+        root.addView(refresh, new LinearLayout.LayoutParams(
                 LinearLayout.LayoutParams.MATCH_PARENT, LinearLayout.LayoutParams.MATCH_PARENT));
         setContentView(root);
         load();
@@ -50,12 +56,12 @@ public class MapsActivity extends BaseCampaignActivity {
         App.container(this).apiService().maps(campaignId).enqueue(new Callback<List<MapDto>>() {
             @Override
             public void onResponse(@NonNull Call<List<MapDto>> call, @NonNull Response<List<MapDto>> response) {
-                runOnUiThread(() -> render(response.body()));
+                runOnUiThread(() -> { if (refresh != null) refresh.setRefreshing(false); render(response.body()); });
             }
 
             @Override
             public void onFailure(@NonNull Call<List<MapDto>> call, @NonNull Throwable t) {
-                runOnUiThread(() -> ViewUtils.toast(MapsActivity.this, R.string.maps_load_failed));
+                runOnUiThread(() -> { if (refresh != null) refresh.setRefreshing(false); ViewUtils.toast(MapsActivity.this, R.string.maps_load_failed); });
             }
         });
     }

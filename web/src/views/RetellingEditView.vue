@@ -36,40 +36,16 @@ const form = ref<RetellingFormValues>(emptyRetellingForm())
 const saving = ref(false)
 const showPreview = ref(false)
 const chronicles = ref<ChronicleDto[]>([])
-const chronicleQuery = ref('')
-const chronicleFocused = ref(false)
+const sortedChronicles = computed(() => [...chronicles.value].sort((a, b) => b.name.localeCompare(a.name, 'ru')))
 
-const chronicleMatches = computed(() => {
-  const query = chronicleQuery.value.trim().toLocaleLowerCase('ru')
-  if (query.length < 3) return []
-  return chronicles.value
-    .filter((chronicle) => chronicle.name.toLocaleLowerCase('ru').includes(query))
-    .sort((a, b) => b.name.localeCompare(a.name, 'ru'))
-})
-const visibleChronicles = computed(() => chronicleMatches.value.slice(0, 5))
-const hasMoreChronicles = computed(() => chronicleMatches.value.length > 5)
-
-function chooseChronicle(chronicle: ChronicleDto): void {
-  form.value.chronicleId = chronicle.id
-  form.value.sessionDate = chronicle.date
-  chronicleQuery.value = chronicle.name
-  chronicleFocused.value = false
-}
-
-function blurChronicle(): void {
-  window.setTimeout(() => { chronicleFocused.value = false }, 150)
-}
-
-function onChronicleInput(): void {
-  form.value.chronicleId = null
-  form.value.sessionDate = null
-  chronicleFocused.value = true
+function onChronicleChange(): void {
+  const chronicle = chronicles.value.find((item) => item.id === form.value.chronicleId)
+  form.value.sessionDate = chronicle?.date ?? null
 }
 
 function fillForm(): void {
   if (mode.value === 'new') {
     form.value = emptyRetellingForm()
-    chronicleQuery.value = ''
     return
   }
   const source =
@@ -78,7 +54,6 @@ function fillForm(): void {
       : campaign.retellingById(retellingId.value)
   if (source) {
     form.value = campaign.retellingFormValues(source)
-    chronicleQuery.value = chronicles.value.find((chronicle) => chronicle.id === form.value.chronicleId)?.name ?? ''
   }
 }
 
@@ -86,7 +61,6 @@ watch([mode, retellingId], fillForm, { immediate: true })
 
 onMounted(async () => {
   try { chronicles.value = await chroniclesApi.list(campaign.campaignId ?? '') } catch { chronicles.value = [] }
-  if (form.value.chronicleId) chronicleQuery.value = chronicles.value.find((chronicle) => chronicle.id === form.value.chronicleId)?.name ?? chronicleQuery.value
 })
 
 const canWrite = computed(() => campaign.canWriteRetellings)
@@ -219,27 +193,12 @@ async function savePublished(): Promise<void> {
       </div>
 
       <div class="row" style="align-items: flex-end">
-        <div class="field" style="flex: 0 0 320px; position: relative">
+        <div class="field" style="flex: 0 0 320px">
           <label class="field__label" for="retelling-chronicle">Хроника</label>
-          <input
-            id="retelling-chronicle"
-            v-model="chronicleQuery"
-            class="input"
-            type="text"
-            autocomplete="off"
-            placeholder="начните вводить название"
-            @input="onChronicleInput"
-            @focus="chronicleFocused = true"
-            @blur="blurChronicle"
-          />
-          <div v-if="chronicleFocused && chronicleQuery.trim().length >= 3" class="chronicle-suggest">
-            <button v-for="chronicle in visibleChronicles" :key="chronicle.id" class="chronicle-suggest__item" type="button" @mousedown.prevent="chooseChronicle(chronicle)">
-              <span>{{ chronicle.name }}</span>
-              <span class="faint">{{ chronicle.date ?? '' }}</span>
-            </button>
-            <div v-if="hasMoreChronicles" class="chronicle-suggest__more">…</div>
-            <div v-if="chronicleMatches.length === 0" class="chronicle-suggest__more">Ничего не найдено</div>
-          </div>
+          <select id="retelling-chronicle" v-model="form.chronicleId" class="select" @change="onChronicleChange">
+            <option :value="null">— не выбрана —</option>
+            <option v-for="chronicle in sortedChronicles" :key="chronicle.id" :value="chronicle.id">{{ chronicle.name }}</option>
+          </select>
           <span v-if="form.chronicleId" class="field__hint">Дата сессии: {{ form.sessionDate }}</span>
         </div>
         <div class="field" style="flex: 1; min-width: 220px">

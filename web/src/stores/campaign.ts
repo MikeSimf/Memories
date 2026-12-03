@@ -97,6 +97,7 @@ export interface RetellingListItem {
   title: string
   body: string
   sessionDate: string | null
+  chronicleId: string | null
   status: RetellingStatus
   authorEntityId: string | null
   authorEntityName: string | null
@@ -197,6 +198,7 @@ export const useCampaignStore = defineStore('campaign', () => {
         title: retelling.title,
         body: retelling.body,
         sessionDate: retelling.sessionDate,
+        chronicleId: retelling.chronicleId,
         status: retelling.status,
         authorEntityId: retelling.authorEntityId,
         authorEntityName: authorEntityName(retelling.authorEntityId, retelling.authorEntityName),
@@ -212,6 +214,7 @@ export const useCampaignStore = defineStore('campaign', () => {
       title: draft.title,
       body: draft.body,
       sessionDate: draft.sessionDate,
+      chronicleId: draft.chronicleId,
       status: 'DRAFT' as RetellingStatus,
       authorEntityId: draft.authorEntityId,
       authorEntityName: authorEntityName(draft.authorEntityId, null),
