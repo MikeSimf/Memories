@@ -44,6 +44,7 @@ public class RetellingService {
     private final ObjectIndexService objectIndexService;
     private final ChangeRecorder changeRecorder;
     private final DtoMapper dtoMapper;
+    private final org.springframework.jdbc.core.JdbcTemplate jdbc;
 
     @Transactional(readOnly = true)
     public List<RetellingDtos.RetellingDto> list(UUID campaignId, UUID userId, String query, UUID authorEntityId) {
@@ -95,7 +96,6 @@ public class RetellingService {
         retelling.setTitle(request.getTitle().trim());
         retelling.setBody(request.getBody());
         retelling.setAuthorEntityId(request.getAuthorEntityId());
-        retelling.setSessionDate(request.getSessionDate());
         retelling.setChronicleId(request.getChronicleId());
         retelling.setStatus(RetellingStatus.PUBLISHED);
         retelling.setUpdatedBy(userId);
@@ -129,9 +129,6 @@ public class RetellingService {
         }
         if (request.getAuthorEntityId() != null) {
             retelling.setAuthorEntityId(request.getAuthorEntityId());
-        }
-        if (request.getSessionDate() != null) {
-            retelling.setSessionDate(request.getSessionDate());
         }
         if (request.getChronicleId() != null) {
             retelling.setChronicleId(request.getChronicleId());
@@ -183,6 +180,20 @@ public class RetellingService {
         permissionService.require(member, Permissions.RETELLING_WRITE_OWN);
     }
 
+    private ChronicleRef chronicle(UUID id) {
+        if (id == null) return null;
+        return jdbc.query("select name, session_date from chronicles where id = ? and deleted = false",
+                rs -> rs.next() ? new ChronicleRef(rs.getString("name"),
+                        rs.getDate("session_date") == null ? null : rs.getDate("session_date").toLocalDate()) : null,
+                id);
+    }
+
+    private static final class ChronicleRef {
+        final String name;
+        final java.time.LocalDate date;
+        ChronicleRef(String name, java.time.LocalDate date) { this.name = name; this.date = date; }
+    }
+
     private boolean isManager(Member member) {
         return permissionService.permissionSet(member).contains(Permissions.CAMPAIGN_MANAGE);
     }
@@ -190,7 +201,9 @@ public class RetellingService {
     public RetellingDtos.RetellingDto toDto(Retelling retelling, ObjectIndexService.ObjectContext context,
                                             Map<UUID, String> userNames) {
         List<LinkDto> links = objectIndexService.links(context, retelling.getBody());
-        return dtoMapper.toRetelling(retelling, links, userNames, context.nameOf(retelling.getAuthorEntityId()));
+        ChronicleRef chronicle = chronicle(retelling.getChronicleId());
+        return dtoMapper.toRetelling(retelling, links, userNames, context.nameOf(retelling.getAuthorEntityId()),
+                chronicle == null ? null : chronicle.name, chronicle == null ? null : chronicle.date);
     }
 
     /** Имена авторов правок всех пересказов кампании. */

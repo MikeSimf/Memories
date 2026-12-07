@@ -292,13 +292,14 @@ function retellingMeta(item: { id: string; chronicleId?: string | null; sessionD
   const chronicle = chronicleId ? chronicles.value.find((entry) => entry.id === chronicleId) : null
   return {
     chronicleId,
-    sessionDate: chronicle?.date ?? item.sessionDate ?? serverRetellings.value.get(item.id)?.sessionDate ?? null,
+    chronicleName: (item as { chronicleName?: string | null }).chronicleName ?? chronicle?.name ?? null,
+    sessionDate: (item as { chronicleDate?: string | null }).chronicleDate ?? chronicle?.date ?? item.sessionDate ?? serverRetellings.value.get(item.id)?.sessionDate ?? null,
   }
 }
 
 function retellingTitle(item: { id: string; title: string; chronicleId?: string | null; sessionDate?: string | null }): string {
   const meta = retellingMeta(item)
-  const chronicle = meta.chronicleId ? chronicleNames.value.get(meta.chronicleId) : null
+  const chronicle = meta.chronicleName ?? (meta.chronicleId ? chronicleNames.value.get(meta.chronicleId) : null)
   return chronicle ? `${chronicle}. ${item.title || 'Без названия'}` : (item.title || 'Без названия')
 }
 

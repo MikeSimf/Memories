@@ -644,6 +644,8 @@ export interface RetellingDto {
   /** Дата сессии в формате `YYYY-MM-DD`. */
   sessionDate: string | null
   chronicleId: string | null
+  chronicleName?: string | null
+  chronicleDate?: string | null
   status: RetellingStatus
   links: EntityLinkDto[]
   revision: number

@@ -28,8 +28,8 @@ const chronicleDate = ref<string | null>(null)
 watch(
   () => item.value?.chronicleId,
   async (chronicleId) => {
-    chronicleDate.value = null
-    if (!chronicleId || !campaign.campaignId) return
+    chronicleDate.value = item.value?.chronicleDate ?? null
+    if (chronicleDate.value || !chronicleId || !campaign.campaignId) return
     try {
       const chronicles = await chroniclesApi.list(campaign.campaignId)
       chronicleDate.value = chronicles.find((chronicle) => chronicle.id === chronicleId)?.date ?? null
@@ -179,7 +179,7 @@ async function keepLocal(): Promise<void> {
       />
 
       <div class="row faint">
-        <span v-if="chronicleDate || item.sessionDate">Сессия: {{ formatDate(chronicleDate ?? item.sessionDate) }}</span>
+        <span v-if="item.chronicleDate || chronicleDate || item.sessionDate">Сессия: {{ formatDate(item.chronicleDate ?? chronicleDate ?? item.sessionDate) }}</span>
         <span v-if="item.authorEntityName">
           От лица:
           <RouterLink

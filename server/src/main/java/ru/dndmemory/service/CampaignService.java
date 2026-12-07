@@ -221,7 +221,6 @@ public class CampaignService {
             result.add(CampaignDtos.RetellingBriefDto.builder()
                     .id(retelling.getId())
                     .title(retelling.getTitle())
-                    .sessionDate(retelling.getSessionDate())
                     .revision(retelling.getRevision())
                     .updatedAt(retelling.getUpdatedAt())
                     .build());

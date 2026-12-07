@@ -161,6 +161,8 @@ export interface LocalRetelling {
   authorEntityName: string | null
   sessionDate: string | null
   chronicleId: string | null
+  chronicleName: string | null
+  chronicleDate: string | null
   status: RetellingStatus
   links: EntityLinkDto[]
   revision: number

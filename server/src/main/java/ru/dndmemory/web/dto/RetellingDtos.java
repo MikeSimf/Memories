@@ -30,8 +30,9 @@ public final class RetellingDtos {
         private String body;
         private UUID authorEntityId;
         private String authorEntityName;
-        private LocalDate sessionDate;
         private UUID chronicleId;
+        private String chronicleName;
+        private LocalDate chronicleDate;
         private RetellingStatus status;
         private List<LinkDto> links;
         private UUID createdBy;
@@ -58,8 +59,6 @@ public final class RetellingDtos {
         /** Герой или персонаж, от лица которого ведётся пересказ. */
         private UUID authorEntityId;
 
-        private LocalDate sessionDate;
-
         private UUID chronicleId;
 
         /** Разрешён только PUBLISHED (docs/api.md, раздел 7). */
@@ -74,8 +73,6 @@ public final class RetellingDtos {
         private String body;
 
         private UUID authorEntityId;
-
-        private LocalDate sessionDate;
 
         private UUID chronicleId;
 

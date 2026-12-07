@@ -51,7 +51,8 @@ public class DtoMapper {
     }
 
     public RetellingDtos.RetellingDto toRetelling(Retelling retelling, List<LinkDto> links,
-                                                  Map<UUID, String> userNames, String authorName) {
+                                                  Map<UUID, String> userNames, String authorName,
+                                                  String chronicleName, java.time.LocalDate chronicleDate) {
         return RetellingDtos.RetellingDto.builder()
                 .id(retelling.getId())
                 .campaignId(retelling.getCampaignId())
@@ -60,8 +61,9 @@ public class DtoMapper {
                 .body(retelling.getBody())
                 .authorEntityId(retelling.getAuthorEntityId())
                 .authorEntityName(authorName)
-                .sessionDate(retelling.getSessionDate())
                 .chronicleId(retelling.getChronicleId())
+                .chronicleName(chronicleName)
+                .chronicleDate(chronicleDate)
                 .status(retelling.getStatus())
                 .links(links)
                 .createdBy(retelling.getCreatedBy())

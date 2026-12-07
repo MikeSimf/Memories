@@ -206,9 +206,6 @@ public class SyncService {
             if (payload.has("authorEntityId")) {
                 server.setAuthorEntityId(uuidOrNull(payload.get("authorEntityId")));
             }
-            if (payload.has("sessionDate")) {
-                server.setSessionDate(parseDate(payload.get("sessionDate")));
-            }
             if (payload.has("chronicleId")) {
                 server.setChronicleId(uuidOrNull(payload.get("chronicleId")));
             }

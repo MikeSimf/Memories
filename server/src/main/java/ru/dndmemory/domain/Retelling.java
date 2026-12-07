@@ -11,7 +11,6 @@ import javax.persistence.Enumerated;
 import javax.persistence.Id;
 import javax.persistence.Table;
 import java.time.Instant;
-import java.time.LocalDate;
 import java.util.UUID;
 
 /** Пересказ сессии. Черновики на сервер не попадают (docs/sync.md, раздел 4). */
@@ -42,8 +41,6 @@ public class Retelling {
     @Column(name = "author_entity_id")
     private UUID authorEntityId;
 
-    @Column(name = "session_date")
-    private LocalDate sessionDate;
 
     @Column(name = "chronicle_id")
     private UUID chronicleId;

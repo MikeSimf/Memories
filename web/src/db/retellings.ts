@@ -15,6 +15,8 @@ export function retellingFromDto(
     authorEntityName: dto.authorEntityName ?? null,
     sessionDate: dto.sessionDate ?? null,
     chronicleId: dto.chronicleId ?? null,
+    chronicleName: dto.chronicleName ?? null,
+    chronicleDate: dto.chronicleDate ?? null,
     status: dto.status ?? 'PUBLISHED',
     links: dto.links ?? [],
     revision: typeof dto.revision === 'number' ? dto.revision : 0,
@@ -40,6 +42,8 @@ export function retellingToPayload(retelling: LocalRetelling): Record<string, un
     authorEntityId: retelling.authorEntityId,
     sessionDate: retelling.sessionDate,
     chronicleId: retelling.chronicleId,
+    chronicleName: retelling.chronicleName ?? null,
+    chronicleDate: retelling.chronicleDate ?? null,
     // На сервер уходит только PUBLISHED: DRAFT не покидает устройство (`api.md` §7).
     status: 'PUBLISHED',
     createdAt: retelling.createdAt,
