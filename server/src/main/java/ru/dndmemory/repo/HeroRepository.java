@@ -1,6 +1,6 @@
 package ru.dndmemory.repo;
 
-import ru.dndmemory.domain.Hero;
+import ru.dndmemory.domain.entity.HeroImpl;
 
-public interface HeroRepository extends GameEntityRepository<Hero> {
+public interface HeroRepository extends GameEntityRepository<HeroImpl> {
 }

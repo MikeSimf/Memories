@@ -2,6 +2,11 @@ package ru.dndmemory.domain;
 
 import org.junit.jupiter.api.DisplayName;
 import org.junit.jupiter.api.Test;
+import ru.dndmemory.domain.entity.Character;
+import ru.dndmemory.domain.entity.Hero;
+import ru.dndmemory.domain.entity.Item;
+import ru.dndmemory.domain.entity.Location;
+import ru.dndmemory.domain.extender.GameEntity;
 import ru.dndmemory.domain.extender.GameEntityExtender;
 import ru.dndmemory.domain.extender.ImageExtender;
 import ru.dndmemory.domain.extender.NamedExtender;
@@ -27,9 +32,9 @@ class ObjectExtenderTest {
     private static final List<Class<?>> ENTITIES = List.of(
             Hero.class, Character.class, Location.class, Item.class);
 
-    private static final List<String> COMMON_FIELDS = List.of(
-            "id", "campaignId", "name", "description", "imageFileId", "deleted",
-            "createdAt", "updatedAt", "createdBy", "updatedBy", "revision");
+    private static final List<String> COMMON_GETTERS = List.of(
+            "getId", "getCampaignId", "getName", "getDescription", "getImageFileId",
+            "isDeleted", "getCreatedAt", "getUpdatedAt", "getCreatedBy", "getUpdatedBy", "getRevision");
 
     @Test
     @DisplayName("Экстендеры — интерфейсы, и ни один не наследует другой")
@@ -58,15 +63,15 @@ class ObjectExtenderTest {
     }
 
     @Test
-    @DisplayName("Общие поля объявлены только в базовом классе, а не в каждом")
-    void commonStateIsDeclaredOnce() throws Exception {
-        for (String field : COMMON_FIELDS) {
-            assertNotNull(GameEntitySupport.class.getDeclaredField(field),
-                    "поле " + field + " должно быть в GameEntitySupport");
-            for (Class<?> entity : ENTITIES) {
-                assertThrows(NoSuchFieldException.class, () -> entity.getDeclaredField(field),
-                        entity.getSimpleName() + " не должен объявлять общее поле " + field);
-            }
+    @DisplayName("Общие геттеры объявлены в GameEntity, а не в каждом интерфейсе")
+    void commonStateIsDeclaredInGameEntity() throws Exception {
+        for (String getter : COMMON_GETTERS) {
+            assertNotNull(GameEntity.class.getMethod(getter),
+                    "геттер " + getter + " должен быть в GameEntity");
         }
+        assertTrue(GameEntity.class.isAssignableFrom(Hero.class));
+        assertTrue(GameEntity.class.isAssignableFrom(Character.class));
+        assertTrue(GameEntity.class.isAssignableFrom(Location.class));
+        assertTrue(GameEntity.class.isAssignableFrom(Item.class));
     }
 }

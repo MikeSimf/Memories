@@ -4,7 +4,8 @@ import com.fasterxml.jackson.databind.JsonNode;
 import com.fasterxml.jackson.databind.ObjectMapper;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
-import ru.dndmemory.domain.Hero;
+import ru.dndmemory.domain.entity.HeroImpl;
+import ru.dndmemory.domain.entity.HeroImpl;
 import ru.dndmemory.domain.HeroItem;
 import ru.dndmemory.domain.Member;
 import ru.dndmemory.domain.ObjectType;
@@ -27,7 +28,7 @@ import java.util.UUID;
  * (docs/redesign-v2.md, раздел 3).
  */
 @Service
-public class HeroService extends AbstractObjectService<Hero, HeroDtos.HeroDto> {
+public class HeroService extends AbstractObjectService<HeroImpl, HeroDtos.HeroDto> {
 
     private final HeroRepository heroRepository;
     private final CampaignDictionaryService dictionaryService;
@@ -59,13 +60,13 @@ public class HeroService extends AbstractObjectService<Hero, HeroDtos.HeroDto> {
     }
 
     @Override
-    protected GameEntityRepository<Hero> repository() {
+    protected GameEntityRepository<HeroImpl> repository() {
         return heroRepository;
     }
 
     @Override
-    protected Hero newEntity() {
-        return new Hero();
+    protected HeroImpl newEntity() {
+        return new HeroImpl();
     }
 
     @Override
@@ -79,7 +80,7 @@ public class HeroService extends AbstractObjectService<Hero, HeroDtos.HeroDto> {
     }
 
     @Override
-    protected void requireWrite(Member member, Hero entity) {
+    protected void requireWrite(Member member, HeroImpl entity) {
         // Участник, привязанный к герою, ведёт его сам; владелец и мастер — любого.
         if (entity.getId().equals(member.getLinkedHeroId())) {
             return;
@@ -88,7 +89,7 @@ public class HeroService extends AbstractObjectService<Hero, HeroDtos.HeroDto> {
     }
 
     @Override
-    protected void requireDelete(Member member, Hero entity) {
+    protected void requireDelete(Member member, HeroImpl entity) {
         // Удалять героя может только тот, у кого есть hero.write (владелец).
         permissionService.require(member, Permissions.HERO_WRITE);
     }
@@ -105,7 +106,7 @@ public class HeroService extends AbstractObjectService<Hero, HeroDtos.HeroDto> {
     }
 
     @Override
-    protected HeroDtos.HeroDto toDto(Hero hero, ObjectIndexService.ObjectContext context) {
+    protected HeroDtos.HeroDto toDto(HeroImpl hero, ObjectIndexService.ObjectContext context) {
         List<HeroDtos.HeroItemDto> items = new ArrayList<>();
         for (HeroItem item : heroItemRepository.findAllByHeroIdOrderByPositionAsc(hero.getId())) {
             items.add(HeroDtos.HeroItemDto.builder()
@@ -158,7 +159,7 @@ public class HeroService extends AbstractObjectService<Hero, HeroDtos.HeroDto> {
                 .build();
     }
 
-    private java.util.UUID cardTemplate(String type, Hero hero) {
+    private java.util.UUID cardTemplate(String type, HeroImpl hero) {
         java.util.Map<String, Object> fields = new java.util.HashMap<>();
         fields.put("type", type);
         fields.put("name", hero.getName());
@@ -175,7 +176,7 @@ public class HeroService extends AbstractObjectService<Hero, HeroDtos.HeroDto> {
     }
 
     @Override
-    protected void applyPayload(Hero hero, JsonNode payload) {
+    protected void applyPayload(HeroImpl hero, JsonNode payload) {
         applyFiles(hero, payload);
         if (payload == null) {
             return;
@@ -240,7 +241,7 @@ public class HeroService extends AbstractObjectService<Hero, HeroDtos.HeroDto> {
     }
 
     @Override
-    protected void afterApply(Hero hero, JsonNode payload) {
+    protected void afterApply(HeroImpl hero, JsonNode payload) {
         if (payload == null || !payload.has("items")) {
             return;
         }

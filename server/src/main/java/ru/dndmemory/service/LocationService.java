@@ -4,7 +4,8 @@ import com.fasterxml.jackson.databind.JsonNode;
 import com.fasterxml.jackson.databind.ObjectMapper;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
-import ru.dndmemory.domain.Location;
+import ru.dndmemory.domain.entity.LocationImpl;
+import ru.dndmemory.domain.entity.LocationImpl;
 import ru.dndmemory.domain.ObjectType;
 import ru.dndmemory.repo.CampaignRepository;
 import ru.dndmemory.repo.GameEntityRepository;
@@ -17,7 +18,7 @@ import java.util.UUID;
 
 /** Локация: своих полей нет, всё нужное уже есть в имени, описании и картинке. */
 @Service
-public class LocationService extends AbstractObjectService<Location, LocationDtos.LocationDto> {
+public class LocationService extends AbstractObjectService<LocationImpl, LocationDtos.LocationDto> {
 
     private final LocationRepository locationRepository;
     private final CampaignDictionaryService dictionaryService;
@@ -46,13 +47,13 @@ public class LocationService extends AbstractObjectService<Location, LocationDto
     }
 
     @Override
-    protected GameEntityRepository<Location> repository() {
+    protected GameEntityRepository<LocationImpl> repository() {
         return locationRepository;
     }
 
     @Override
-    protected Location newEntity() {
-        return new Location();
+    protected LocationImpl newEntity() {
+        return new LocationImpl();
     }
 
     @Override
@@ -72,7 +73,7 @@ public class LocationService extends AbstractObjectService<Location, LocationDto
     }
 
     @Override
-    protected LocationDtos.LocationDto toDto(Location location, ObjectIndexService.ObjectContext context) {
+    protected LocationDtos.LocationDto toDto(LocationImpl location, ObjectIndexService.ObjectContext context) {
         return LocationDtos.LocationDto.builder()
                 .id(location.getId())
                 .campaignId(location.getCampaignId())
@@ -98,7 +99,7 @@ public class LocationService extends AbstractObjectService<Location, LocationDto
                 .build();
     }
 
-    private java.util.UUID cardTemplate(String type, Location location) {
+    private java.util.UUID cardTemplate(String type, LocationImpl location) {
         java.util.Map<String, Object> fields = new java.util.HashMap<>();
         fields.put("type", type);
         fields.put("name", location.getName());
@@ -108,7 +109,7 @@ public class LocationService extends AbstractObjectService<Location, LocationDto
     }
 
     @Override
-    protected void applyPayload(Location location, JsonNode payload) {
+    protected void applyPayload(LocationImpl location, JsonNode payload) {
         applyFiles(location, payload);
         if (payload == null) {
             return;

@@ -3,10 +3,14 @@ package ru.dndmemory.service;
 import lombok.RequiredArgsConstructor;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
-import ru.dndmemory.domain.Character;
-import ru.dndmemory.domain.Hero;
-import ru.dndmemory.domain.Item;
-import ru.dndmemory.domain.Location;
+import ru.dndmemory.domain.entity.Character;
+import ru.dndmemory.domain.entity.CharacterImpl;
+import ru.dndmemory.domain.entity.Hero;
+import ru.dndmemory.domain.entity.HeroImpl;
+import ru.dndmemory.domain.entity.Item;
+import ru.dndmemory.domain.entity.ItemImpl;
+import ru.dndmemory.domain.entity.Location;
+import ru.dndmemory.domain.entity.LocationImpl;
 import ru.dndmemory.domain.User;
 import ru.dndmemory.repo.CharacterRepository;
 import ru.dndmemory.repo.HeroRepository;
@@ -84,10 +88,10 @@ public class ObjectIndexService {
 
     @Transactional(readOnly = true)
     public ObjectContext context(UUID campaignId) {
-        List<Hero> heroes = heroRepository.findAllByCampaignIdAndDeletedFalseOrderByNameAsc(campaignId);
-        List<Character> characters = characterRepository.findAllByCampaignIdAndDeletedFalseOrderByNameAsc(campaignId);
-        List<Location> locations = locationRepository.findAllByCampaignIdAndDeletedFalseOrderByNameAsc(campaignId);
-        List<Item> items = itemRepository.findAllByCampaignIdAndDeletedFalseOrderByNameAsc(campaignId);
+        List<? extends Hero> heroes = heroRepository.findAllByCampaignIdAndDeletedFalseOrderByNameAsc(campaignId);
+        List<? extends Character> characters = characterRepository.findAllByCampaignIdAndDeletedFalseOrderByNameAsc(campaignId);
+        List<? extends Location> locations = locationRepository.findAllByCampaignIdAndDeletedFalseOrderByNameAsc(campaignId);
+        List<? extends Item> items = itemRepository.findAllByCampaignIdAndDeletedFalseOrderByNameAsc(campaignId);
 
         List<Named> all = new ArrayList<>();
         heroes.forEach(h -> all.add(new Named(h.getName(), h.getId(), h.getCreatedBy(), h.getUpdatedBy())));

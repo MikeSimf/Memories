@@ -1,6 +1,6 @@
 package ru.dndmemory.repo;
 
-import ru.dndmemory.domain.Character;
+import ru.dndmemory.domain.entity.CharacterImpl;
 
-public interface CharacterRepository extends GameEntityRepository<Character> {
+public interface CharacterRepository extends GameEntityRepository<CharacterImpl> {
 }

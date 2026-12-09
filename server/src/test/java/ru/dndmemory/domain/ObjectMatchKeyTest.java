@@ -4,6 +4,10 @@ import org.junit.jupiter.api.DisplayName;
 import org.junit.jupiter.api.Test;
 
 import java.util.UUID;
+import ru.dndmemory.domain.entity.CharacterImpl;
+import ru.dndmemory.domain.entity.HeroImpl;
+import ru.dndmemory.domain.entity.ItemImpl;
+import ru.dndmemory.domain.entity.LocationImpl;
 
 import static org.junit.jupiter.api.Assertions.assertEquals;
 import static org.junit.jupiter.api.Assertions.assertNotEquals;
@@ -14,30 +18,30 @@ import static org.junit.jupiter.api.Assertions.assertNotEquals;
  */
 class ObjectMatchKeyTest {
 
-    private Hero hero(String name) {
-        Hero hero = new Hero();
+    private HeroImpl hero(String name) {
+        HeroImpl hero = new HeroImpl();
         hero.setId(UUID.randomUUID());
         hero.setName(name);
         return hero;
     }
 
-    private Character character(String name, String race) {
-        Character character = new Character();
+    private CharacterImpl character(String name, String race) {
+        CharacterImpl character = new CharacterImpl();
         character.setId(UUID.randomUUID());
         character.setName(name);
         character.setRace(race);
         return character;
     }
 
-    private Location location(String name) {
-        Location location = new Location();
+    private LocationImpl location(String name) {
+        LocationImpl location = new LocationImpl();
         location.setId(UUID.randomUUID());
         location.setName(name);
         return location;
     }
 
-    private Item item(String name) {
-        Item item = new Item();
+    private ItemImpl item(String name) {
+        ItemImpl item = new ItemImpl();
         item.setId(UUID.randomUUID());
         item.setName(name);
         return item;

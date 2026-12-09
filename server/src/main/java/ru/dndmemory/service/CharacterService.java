@@ -4,7 +4,8 @@ import com.fasterxml.jackson.databind.JsonNode;
 import com.fasterxml.jackson.databind.ObjectMapper;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
-import ru.dndmemory.domain.Character;
+import ru.dndmemory.domain.entity.CharacterImpl;
+import ru.dndmemory.domain.entity.CharacterImpl;
 import ru.dndmemory.domain.ObjectType;
 import ru.dndmemory.repo.CampaignRepository;
 import ru.dndmemory.repo.CharacterRepository;
@@ -18,7 +19,7 @@ import java.util.UUID;
 
 /** Персонаж (НПС): поиск идёт ещё и по расе с коротким описанием. */
 @Service
-public class CharacterService extends AbstractObjectService<Character, CharacterDtos.CharacterDto> {
+public class CharacterService extends AbstractObjectService<CharacterImpl, CharacterDtos.CharacterDto> {
 
     private final CharacterRepository characterRepository;
     private final CampaignDictionaryService dictionaryService;
@@ -47,13 +48,13 @@ public class CharacterService extends AbstractObjectService<Character, Character
     }
 
     @Override
-    protected GameEntityRepository<Character> repository() {
+    protected GameEntityRepository<CharacterImpl> repository() {
         return characterRepository;
     }
 
     @Override
-    protected Character newEntity() {
-        return new Character();
+    protected CharacterImpl newEntity() {
+        return new CharacterImpl();
     }
 
     @Override
@@ -73,7 +74,7 @@ public class CharacterService extends AbstractObjectService<Character, Character
     }
 
     @Override
-    protected boolean matchesQuery(Character entity, String query) {
+    protected boolean matchesQuery(CharacterImpl entity, String query) {
         String q = query.trim().toLowerCase(Locale.ROOT);
         return contains(entity.getName(), q)
                 || contains(entity.getDescription(), q)
@@ -82,7 +83,7 @@ public class CharacterService extends AbstractObjectService<Character, Character
     }
 
     @Override
-    protected CharacterDtos.CharacterDto toDto(Character character, ObjectIndexService.ObjectContext context) {
+    protected CharacterDtos.CharacterDto toDto(CharacterImpl character, ObjectIndexService.ObjectContext context) {
         return CharacterDtos.CharacterDto.builder()
                 .id(character.getId())
                 .campaignId(character.getCampaignId())
@@ -111,7 +112,7 @@ public class CharacterService extends AbstractObjectService<Character, Character
                 .build();
     }
 
-    private java.util.UUID cardTemplate(String type, Character character) {
+    private java.util.UUID cardTemplate(String type, CharacterImpl character) {
         java.util.Map<String, Object> fields = new java.util.HashMap<>();
         fields.put("type", type);
         fields.put("name", character.getName());
@@ -124,7 +125,7 @@ public class CharacterService extends AbstractObjectService<Character, Character
     }
 
     @Override
-    protected void applyPayload(Character character, JsonNode payload) {
+    protected void applyPayload(CharacterImpl character, JsonNode payload) {
         applyFiles(character, payload);
         if (payload == null) {
             return;

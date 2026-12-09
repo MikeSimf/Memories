@@ -4,7 +4,8 @@ import com.fasterxml.jackson.databind.JsonNode;
 import com.fasterxml.jackson.databind.ObjectMapper;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
-import ru.dndmemory.domain.Item;
+import ru.dndmemory.domain.entity.ItemImpl;
+import ru.dndmemory.domain.entity.ItemImpl;
 import ru.dndmemory.domain.ObjectType;
 import ru.dndmemory.repo.CampaignRepository;
 import ru.dndmemory.repo.GameEntityRepository;
@@ -18,7 +19,7 @@ import java.util.UUID;
 
 /** Предмет: владелец «как написано в мире» и необязательная ссылка на героя или персонажа. */
 @Service
-public class ItemService extends AbstractObjectService<Item, ItemDtos.ItemDto> {
+public class ItemService extends AbstractObjectService<ItemImpl, ItemDtos.ItemDto> {
 
     private final ItemRepository itemRepository;
     private final CampaignDictionaryService dictionaryService;
@@ -47,13 +48,13 @@ public class ItemService extends AbstractObjectService<Item, ItemDtos.ItemDto> {
     }
 
     @Override
-    protected GameEntityRepository<Item> repository() {
+    protected GameEntityRepository<ItemImpl> repository() {
         return itemRepository;
     }
 
     @Override
-    protected Item newEntity() {
-        return new Item();
+    protected ItemImpl newEntity() {
+        return new ItemImpl();
     }
 
     @Override
@@ -74,14 +75,14 @@ public class ItemService extends AbstractObjectService<Item, ItemDtos.ItemDto> {
 
     /** Ссылка максимум на одного владельца: либо герой, либо персонаж. */
     @Override
-    protected void validate(Item item) {
+    protected void validate(ItemImpl item) {
         if (item.getOwnerHeroId() != null && item.getOwnerCharacterId() != null) {
             throw ApiException.validation("Укажите владельца — героя или персонажа, но не обоих сразу");
         }
     }
 
     @Override
-    protected ItemDtos.ItemDto toDto(Item item, ObjectIndexService.ObjectContext context) {
+    protected ItemDtos.ItemDto toDto(ItemImpl item, ObjectIndexService.ObjectContext context) {
         return ItemDtos.ItemDto.builder()
                 .id(item.getId())
                 .campaignId(item.getCampaignId())
@@ -115,7 +116,7 @@ public class ItemService extends AbstractObjectService<Item, ItemDtos.ItemDto> {
                 .build();
     }
 
-    private java.util.UUID cardTemplate(String type, Item item) {
+    private java.util.UUID cardTemplate(String type, ItemImpl item) {
         java.util.Map<String, Object> fields = new java.util.HashMap<>();
         fields.put("type", type);
         fields.put("name", item.getName());
@@ -127,7 +128,7 @@ public class ItemService extends AbstractObjectService<Item, ItemDtos.ItemDto> {
     }
 
     @Override
-    protected void applyPayload(Item item, JsonNode payload) {
+    protected void applyPayload(ItemImpl item, JsonNode payload) {
         applyFiles(item, payload);
         if (payload == null) {
             return;

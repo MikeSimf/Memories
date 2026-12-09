@@ -80,8 +80,14 @@ function generate(file) {
   for (const member of membersFinal) {
     const fieldName = member.name.charAt(0).toLowerCase() + member.name.slice(1)
     const fieldType = implType(member.type)
-    const annotations = member.annotations.filter((a) => !/@Override/.test(a)).map((a) => '    ' + a).join('\n')
-    fields.push(`${annotations ? annotations + '\n' : ''}    private ${fieldType} ${fieldName};`)
+    const defaults = member.annotations.find((a) => a.includes('@DefaultValue'))
+    let defaultValue = defaults ? defaults.match(/@DefaultValue\((.*)\)$/)[1] : null
+    if (defaultValue != null && /^(int|long|boolean|Integer|Long|Boolean|float|double)$/.test(member.type)) {
+      defaultValue = defaultValue.replace(/^\"|\"$/g, '')
+    }
+    const annotations = member.annotations.filter((a) => !/@Override/.test(a) && !a.includes('@DefaultValue')).map((a) => '    ' + a).join('\n')
+    const initializer = defaultValue != null ? ` = ${defaultValue}` : (fieldType.startsWith('List<') ? ' = new java.util.ArrayList<>()' : '')
+    fields.push(`${annotations ? annotations + '\n' : ''}    private ${fieldType} ${fieldName}${initializer};`)
     if (member.getter.startsWith('is')) {
       methods.push(`    @Override\n    public ${member.type} ${member.getter}() {\n        return ${fieldName};\n    }`)
     } else {
@@ -96,12 +102,19 @@ function generate(file) {
   const imports = new Set([
     'javax.persistence.Access', 'javax.persistence.AccessType', 'javax.persistence.Entity', 'javax.persistence.Table',
   ])
-  if (source.includes('@Id')) imports.add('javax.persistence.Id')
+  if (source.includes('@Id') || membersFinal.some((m) => m.annotations.some((a) => a.includes('@Id')))) imports.add('javax.persistence.Id')
   if (source.includes('@Column')) imports.add('javax.persistence.Column')
   if (source.includes('@Enumerated')) { imports.add('javax.persistence.EnumType'); imports.add('javax.persistence.Enumerated') }
-  if (/\bUUID\b/.test(source)) imports.add('java.util.UUID')
-  if (/\bInstant\b/.test(source) || membersFinal.some((m) => m.type === 'Instant')) imports.add('java.time.Instant')
-  if (/\bList\b/.test(source)) imports.add('java.util.List')
+  if (source.includes('@ElementCollection')) imports.add('javax.persistence.ElementCollection')
+  if (source.includes('@CollectionTable')) imports.add('javax.persistence.CollectionTable')
+  if (source.includes('@JoinColumn')) imports.add('javax.persistence.JoinColumn')
+  if (source.includes('@OrderColumn')) imports.add('javax.persistence.OrderColumn')
+  if (source.includes('@OrderBy')) imports.add('javax.persistence.OrderBy')
+  if (source.includes('@FetchType')) imports.add('javax.persistence.FetchType')
+  if (/@ElementCollection\(fetch = FetchType/.test(source)) imports.add('javax.persistence.FetchType')
+  if (/\bUUID\b/.test(source) || membersFinal.some((m) => m.type.includes('UUID'))) imports.add('java.util.UUID')
+  if (/\bInstant\b/.test(source) || membersFinal.some((m) => m.type.includes('Instant'))) imports.add('java.time.Instant')
+  if (/\bList\b/.test(source) || membersFinal.some((m) => m.type.includes('List'))) imports.add('java.util.List')
   if (/\bRetellingStatus\b/.test(source)) imports.add('ru.dndmemory.domain.RetellingStatus')
   const body = `package ru.dndmemory.domain.entity;\n\n${[...imports].map((i) => `import ${i};`).join('\n')}\n\n@Entity(name = ${name}.ENTITY_NAME)\n@Table(name = ${name}.TABLE_NAME)\n@Access(AccessType.FIELD)\npublic class ${name}Impl implements ${name} {\n\n${fields.join('\n\n')}\n\n    public ${name}Impl() {\n    }\n\n${methods.join('\n\n')}\n}\n`
   fs.mkdirSync(outDir, { recursive: true })
