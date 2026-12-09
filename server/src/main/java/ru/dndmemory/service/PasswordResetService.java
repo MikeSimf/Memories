@@ -5,7 +5,8 @@ import lombok.extern.slf4j.Slf4j;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 import ru.dndmemory.config.AppProperties;
-import ru.dndmemory.domain.PasswordResetRequest;
+import ru.dndmemory.domain.entity.PasswordResetRequest;
+import ru.dndmemory.domain.entity.PasswordResetRequestImpl;
 import ru.dndmemory.domain.entity.User;
 import ru.dndmemory.domain.entity.UserImpl;
 import ru.dndmemory.repo.PasswordResetRepository;
@@ -55,14 +56,14 @@ public class PasswordResetService {
             String token = TokenUtils.passwordResetToken(properties.getJwt().getSecret(),
                     user.getId(), requestedAt);
 
-            PasswordResetRequest request = new PasswordResetRequest();
+            PasswordResetRequest request = new PasswordResetRequestImpl();
             request.setId(UUID.randomUUID());
             request.setUserId(user.getId());
             request.setTokenHash(TokenUtils.sha256(token));
             request.setExpiresAt(requestedAt.plus(TOKEN_HOURS, ChronoUnit.HOURS));
             request.setUsed(false);
             request.setCreatedAt(requestedAt);
-            passwordResetRepository.save(request);
+            passwordResetRepository.save((PasswordResetRequestImpl) request);
 
             String link = trimSlash(properties.getPublicUrl()) + "/#/reset/" + token;
             String text = "Здравствуйте, " + user.getDisplayName() + "!\n\n"
@@ -97,14 +98,14 @@ public class PasswordResetService {
         Instant requestedAt = Instant.now().truncatedTo(ChronoUnit.MILLIS);
         String token = TokenUtils.passwordResetToken(properties.getJwt().getSecret(),
                 user.getId(), requestedAt);
-        PasswordResetRequest request = new PasswordResetRequest();
+        PasswordResetRequest request = new PasswordResetRequestImpl();
         request.setId(UUID.randomUUID());
         request.setUserId(user.getId());
         request.setTokenHash(TokenUtils.sha256(token));
         request.setExpiresAt(requestedAt.plus(TOKEN_HOURS, ChronoUnit.HOURS));
         request.setUsed(false);
         request.setCreatedAt(requestedAt);
-        passwordResetRepository.save(request);
+        passwordResetRepository.save((PasswordResetRequestImpl) request);
         return trimSlash(properties.getPublicUrl()) + "/#/reset/" + token;
     }
 
@@ -124,7 +125,7 @@ public class PasswordResetService {
         userRepository.save((UserImpl) user);
 
         request.setUsed(true);
-        passwordResetRepository.save(request);
+        passwordResetRepository.save((PasswordResetRequestImpl) request);
         refreshTokenRepository.revokeAllForUser(user.getId());
     }
 

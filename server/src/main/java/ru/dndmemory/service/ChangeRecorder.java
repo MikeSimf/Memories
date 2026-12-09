@@ -6,7 +6,8 @@ import lombok.RequiredArgsConstructor;
 import org.springframework.stereotype.Component;
 import ru.dndmemory.domain.entity.Campaign;
 import ru.dndmemory.domain.entity.CampaignImpl;
-import ru.dndmemory.domain.ChangeLog;
+import ru.dndmemory.domain.entity.ChangeLog;
+import ru.dndmemory.domain.entity.ChangeLogImpl;
 import ru.dndmemory.domain.ChangeOp;
 import ru.dndmemory.domain.ObjectType;
 import ru.dndmemory.repo.ChangeLogRepository;
@@ -44,7 +45,7 @@ public class ChangeRecorder {
         campaign.setRevision(revision);
         campaign.touch();
 
-        ChangeLog entry = new ChangeLog();
+        ChangeLog entry = new ChangeLogImpl();
         entry.setId(UUID.randomUUID());
         entry.setCampaignId(campaign.getId());
         entry.setRevision(revision);
@@ -55,7 +56,7 @@ public class ChangeRecorder {
         entry.setActorUserId(actorUserId);
         entry.setClientChangeId(clientChangeId);
         entry.setDeviceId(deviceId);
-        changeLogRepository.save(entry);
+        changeLogRepository.save((ChangeLogImpl) entry);
         return revision;
     }
 

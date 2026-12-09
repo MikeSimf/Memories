@@ -20,22 +20,43 @@ function reads(dir, file) {
   return fs.readFileSync(path.join(dir, file), 'utf8')
 }
 
-function parseMembers(source) {
-  const members = []
-  const lines = source.split('\n')
-  let pending = []
-  for (let i = 0; i < lines.length; i++) {
-    const line = lines[i]
-    if (/^\s*@/.test(line)) { pending.push(line.trim()); continue }
-    if (/^\s*(String|int|long|boolean|UUID)\s+[A-Z_]+\s*=/.test(line)) { pending = []; continue }
-    const getter = line.match(/^\s*([A-Za-z0-9_<>, ?.\[\]]+)\s+(get|is)([A-Z][A-Za-z0-9_]*)\s*\(\s*\)\s*;/)
-    if (getter) {
-      members.push({ annotations: pending, type: getter[1].trim(), name: getter[3], getter: getter[2] + getter[3], setter: 'set' + getter[3] })
-      pending = []
+function normalizeSource(source) {
+  let result = ''
+  let depth = 0
+  let inString = false
+  for (let i = 0; i < source.length; i++) {
+    const ch = source[i]
+    if (ch === '"' && source[i - 1] !== '\\') inString = !inString
+    if (!inString && ch === '(') depth++
+    if (!inString && ch === ')') depth--
+    if (!inString && ch === ';' && depth === 0) {
+      result += ';\n'
       continue
     }
-    if (/^\s*[A-Za-z]/.test(line) && !line.includes('(')) pending = []
-    if (/^\s*}/.test(line)) pending = []
+    if (!inString && ch === '@' && depth === 0 && result.trim().length > 0 && !result.endsWith('\n')) {
+      result += '\n'
+    }
+    result += ch
+  }
+  return result
+    .replace(/\)\s+(?=(?:[A-Za-z0-9_<>, ?.\[\]]+\s+)?(?:get|is)[A-Z])/g, ")\n")
+    .replace(/\)\s+(?=@)/g, ")\n")
+    .replace(/(@[A-Za-z]+)\s+(?=(?:[A-Za-z0-9_<>, ?.\[\]]+\s+)?(?:get|is)[A-Z])/g, "$1\n")
+}
+
+function parseMembers(source) {
+  const members = []
+  let pending = []
+  for (const rawLine of normalizeSource(source).split('\n')) {
+    const line = rawLine.trim()
+    if (!line || line.startsWith('//') || line.startsWith('*') || line.startsWith('/*')) continue
+    if (line.startsWith('@')) { pending.push(line); continue }
+    const getter = line.match(/^([A-Za-z0-9_<>, ?.\[\]]+)\s+(get|is)([A-Z][A-Za-z0-9_]*)\s*\(\s*\)\s*;/)
+    if (getter) {
+      const name = getter[3]
+      members.push({ annotations: pending, type: getter[1].trim(), name, getter: getter[2] + name, setter: 'set' + name })
+    }
+    pending = []
   }
   return members
 }
@@ -78,10 +99,11 @@ function generate(file) {
   const fields = []
   const methods = []
   for (const member of membersFinal) {
-    const fieldName = member.name.charAt(0).toLowerCase() + member.name.slice(1)
+    let fieldName = member.name.charAt(0).toLowerCase() + member.name.slice(1)
+    if (['default','class','interface','enum','public','private','protected','static','final','new','return','package','import','void','int','long','boolean','float','double'].includes(fieldName)) fieldName += 'Value'
     const fieldType = implType(member.type)
     const defaults = member.annotations.find((a) => a.includes('@DefaultValue'))
-    let defaultValue = defaults ? defaults.match(/@DefaultValue\((.*)\)$/)[1] : null
+    let defaultValue = defaults ? (defaults.match(/@DefaultValue\("([^"]*)"\)/) || [])[1] : null
     if (defaultValue != null) {
       defaultValue = defaultValue.replace(/^\"|\"$/g, '')
       if (member.type === 'String') defaultValue = '"' + defaultValue.replace(/\\/g, '\\\\').replace(/"/g, '\\"') + '"'
@@ -90,12 +112,12 @@ function generate(file) {
     const initializer = defaultValue != null ? ` = ${defaultValue}` : (fieldType.startsWith('List<') ? ' = new java.util.ArrayList<>()' : '')
     fields.push(`${annotations ? annotations + '\n' : ''}    private ${fieldType} ${fieldName}${initializer};`)
     if (member.getter.startsWith('is')) {
-      methods.push(`    @Override\n    public ${member.type} ${member.getter}() {\n        return ${fieldName};\n    }`)
+      methods.push(`    @Override\n    public ${member.type} ${member.getter}() {\n        return ${fieldType !== member.type && member.type.startsWith('List<') ? `(${member.type}) (List<?>) ${fieldName}` : fieldName};\n    }`)
     } else {
-      methods.push(`    @Override\n    public ${member.type} ${member.getter}() {\n        return ${fieldName};\n    }`)
+      methods.push(`    @Override\n    public ${member.type} ${member.getter}() {\n        return ${fieldType !== member.type && member.type.startsWith('List<') ? `(${member.type}) (List<?>) ${fieldName}` : fieldName};\n    }`)
     }
     if (fieldType !== member.type) {
-      methods.push(`    @Override\n    public void ${member.setter}(${member.type} value) {\n        this.${fieldName} = (${fieldType}) value;\n    }`)
+      methods.push(`    @Override\n    public void ${member.setter}(${member.type} value) {\n        this.${fieldName} = ${member.type.startsWith('List<') ? `(${fieldType}) (List<?>) value` : `(${fieldType}) value`};\n    }`)
     } else {
       methods.push(`    @Override\n    public void ${member.setter}(${member.type} value) {\n        this.${fieldName} = value;\n    }`)
     }
@@ -107,6 +129,10 @@ function generate(file) {
   if (source.includes('@Column')) imports.add('javax.persistence.Column')
   if (source.includes('@Enumerated')) { imports.add('javax.persistence.EnumType'); imports.add('javax.persistence.Enumerated') }
   if (source.includes('@ElementCollection')) imports.add('javax.persistence.ElementCollection')
+  if (source.includes('@OneToMany')) imports.add('javax.persistence.OneToMany')
+  if (source.includes('@ManyToOne')) imports.add('javax.persistence.ManyToOne')
+  if (source.includes('CascadeType.')) imports.add('javax.persistence.CascadeType')
+  if (source.includes('FetchType.')) imports.add('javax.persistence.FetchType')
   if (source.includes('@CollectionTable')) imports.add('javax.persistence.CollectionTable')
   if (source.includes('@JoinColumn')) imports.add('javax.persistence.JoinColumn')
   if (source.includes('@OrderColumn')) imports.add('javax.persistence.OrderColumn')
@@ -118,6 +144,8 @@ function generate(file) {
   if (/\bList\b/.test(source) || membersFinal.some((m) => m.type.includes('List'))) imports.add('java.util.List')
   if (/\bRetellingStatus\b/.test(source) || membersFinal.some((m) => m.type === 'RetellingStatus')) imports.add('ru.dndmemory.domain.RetellingStatus')
   if (/\bMemberRole\b/.test(source) || membersFinal.some((m) => m.type === 'MemberRole')) imports.add('ru.dndmemory.domain.MemberRole')
+  if (/\bObjectType\b/.test(source) || membersFinal.some((m) => m.type === 'ObjectType')) imports.add('ru.dndmemory.domain.ObjectType')
+  if (/\bChangeOp\b/.test(source) || membersFinal.some((m) => m.type === 'ChangeOp')) imports.add('ru.dndmemory.domain.ChangeOp')
   if (/\bMemberStatus\b/.test(source) || membersFinal.some((m) => m.type === 'MemberStatus')) imports.add('ru.dndmemory.domain.MemberStatus')
   const body = `package ru.dndmemory.domain.entity;\n\n${[...imports].map((i) => `import ${i};`).join('\n')}\n\n@Entity(name = ${name}.ENTITY_NAME)\n@Table(name = ${name}.TABLE_NAME)\n@Access(AccessType.FIELD)\npublic class ${name}Impl implements ${name} {\n\n${fields.join('\n\n')}\n\n    public ${name}Impl() {\n    }\n\n${methods.join('\n\n')}\n}\n`
   fs.mkdirSync(outDir, { recursive: true })

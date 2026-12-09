@@ -6,7 +6,8 @@ import org.springframework.security.crypto.password.PasswordEncoder;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 import ru.dndmemory.config.AppProperties;
-import ru.dndmemory.domain.RefreshToken;
+import ru.dndmemory.domain.entity.RefreshToken;
+import ru.dndmemory.domain.entity.RefreshTokenImpl;
 import ru.dndmemory.domain.entity.User;
 import ru.dndmemory.domain.entity.UserImpl;
 import ru.dndmemory.repo.RefreshTokenRepository;
@@ -102,7 +103,7 @@ public class AuthService {
             throw ApiException.unauthorized("Сессия истекла, войдите заново");
         }
         stored.setRevoked(true);
-        refreshTokenRepository.save(stored);
+        refreshTokenRepository.save((RefreshTokenImpl) stored);
 
         User user = userRepository.findById(stored.getUserId())
                 .orElseThrow(() -> ApiException.unauthorized("Пользователь не найден"));
@@ -114,7 +115,7 @@ public class AuthService {
         refreshTokenRepository.findByTokenHash(TokenUtils.sha256(refreshToken))
                 .ifPresent(token -> {
                     token.setRevoked(true);
-                    refreshTokenRepository.save(token);
+                    refreshTokenRepository.save((RefreshTokenImpl) token);
                 });
     }
 
@@ -203,7 +204,7 @@ public class AuthService {
         String accessToken = jwtService.createAccessToken(user);
         String refreshValue = TokenUtils.newRefreshToken();
 
-        RefreshToken refreshToken = new RefreshToken();
+        RefreshToken refreshToken = new RefreshTokenImpl();
         refreshToken.setId(UUID.randomUUID());
         refreshToken.setUserId(user.getId());
         refreshToken.setTokenHash(TokenUtils.sha256(refreshValue));
@@ -211,7 +212,7 @@ public class AuthService {
         refreshToken.setExpiresAt(Instant.now().plus(refreshDays, ChronoUnit.DAYS));
         refreshToken.setUserAgent(userAgent == null ? null
                 : userAgent.substring(0, Math.min(userAgent.length(), 255)));
-        refreshTokenRepository.save(refreshToken);
+        refreshTokenRepository.save((RefreshTokenImpl) refreshToken);
 
         return AuthDtos.TokenResponse.builder()
                 .user(dtoMapper.toUser(user))

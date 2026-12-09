@@ -4,7 +4,8 @@ import lombok.RequiredArgsConstructor;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 import ru.dndmemory.config.AppProperties;
-import ru.dndmemory.domain.Feedback;
+import ru.dndmemory.domain.entity.Feedback;
+import ru.dndmemory.domain.entity.FeedbackImpl;
 import ru.dndmemory.domain.entity.User;
 import ru.dndmemory.domain.entity.UserImpl;
 import ru.dndmemory.repo.FeedbackRepository;
@@ -30,7 +31,7 @@ public class FeedbackService {
     public FeedbackDtos.FeedbackDto create(UUID userId, FeedbackDtos.CreateRequest request) {
         User user = userRepository.findById(userId)
                 .orElseThrow(() -> ApiException.unauthorized("Пользователь не найден"));
-        Feedback feedback = new Feedback();
+        Feedback feedback = new FeedbackImpl();
         feedback.setId(UUID.randomUUID());
         feedback.setUserId(userId);
         feedback.setEmail(user.getEmail() == null ? "" : user.getEmail());
@@ -38,7 +39,7 @@ public class FeedbackService {
         feedback.setPage(request.getPage());
         feedback.setStatus("NEW");
         feedback.setCreatedAt(Instant.now());
-        feedbackRepository.save(feedback);
+        feedbackRepository.save((FeedbackImpl) feedback);
         return toDto(feedback);
     }
 

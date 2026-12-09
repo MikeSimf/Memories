@@ -104,7 +104,7 @@ public class LocationService extends AbstractObjectService<LocationImpl, Locatio
         fields.put("type", type);
         fields.put("name", location.getName());
         fields.put("locationType", location.getLocationType());
-        ru.dndmemory.domain.CardTemplate template = cardTemplateService.match(type, "LIST", fields);
+        ru.dndmemory.domain.entity.CardTemplate template = cardTemplateService.match(type, "LIST", fields);
         return template == null ? null : template.getId();
     }
 

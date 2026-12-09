@@ -5,7 +5,8 @@ import lombok.RequiredArgsConstructor;
 import org.springframework.stereotype.Component;
 import ru.dndmemory.domain.entity.Campaign;
 import ru.dndmemory.domain.entity.CampaignImpl;
-import ru.dndmemory.domain.SyncConflict;
+import ru.dndmemory.domain.entity.SyncConflict;
+import ru.dndmemory.domain.entity.SyncConflictImpl;
 import ru.dndmemory.repo.SyncConflictRepository;
 import ru.dndmemory.web.dto.SyncDtos;
 
@@ -20,7 +21,7 @@ public class ConflictRecorder {
 
     public void record(Campaign campaign, UUID userId, SyncDtos.PushChangeDto change,
                        String reason, JsonNode serverPayload) {
-        SyncConflict conflict = new SyncConflict();
+        SyncConflict conflict = new SyncConflictImpl();
         conflict.setId(UUID.randomUUID());
         conflict.setCampaignId(campaign.getId());
         conflict.setObjectType(change.getObjectType());
@@ -30,6 +31,6 @@ public class ConflictRecorder {
         conflict.setReason(reason);
         conflict.setServerPayload(serverPayload == null ? null : serverPayload.toString());
         conflict.setClientPayload(change.getPayload() == null ? null : change.getPayload().toString());
-        conflictRepository.save(conflict);
+        conflictRepository.save((SyncConflictImpl) conflict);
     }
 }

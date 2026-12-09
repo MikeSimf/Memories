@@ -123,7 +123,7 @@ public class ItemService extends AbstractObjectService<ItemImpl, ItemDtos.ItemDt
         fields.put("itemType", item.getItemType());
         fields.put("magic", item.getMagic());
         fields.put("hasSetting", item.isHasSetting());
-        ru.dndmemory.domain.CardTemplate template = cardTemplateService.match(type, "LIST", fields);
+        ru.dndmemory.domain.entity.CardTemplate template = cardTemplateService.match(type, "LIST", fields);
         return template == null ? null : template.getId();
     }
 

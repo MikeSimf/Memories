@@ -1,16 +1,17 @@
 package ru.dndmemory.repo;
 
 import org.springframework.data.jpa.repository.JpaRepository;
-import ru.dndmemory.domain.HeroItem;
+import ru.dndmemory.domain.entity.HeroItem;
+import ru.dndmemory.domain.entity.HeroItemImpl;
 
 import java.util.List;
 import java.util.UUID;
 
-public interface HeroItemRepository extends JpaRepository<HeroItem, UUID> {
+public interface HeroItemRepository extends JpaRepository<HeroItemImpl, UUID> {
 
-    List<HeroItem> findAllByHeroIdOrderByPositionAsc(UUID heroId);
+    List<HeroItemImpl> findAllByHeroIdOrderByPositionAsc(UUID heroId);
 
-    List<HeroItem> findAllByHeroIdIn(List<UUID> heroIds);
+    List<HeroItemImpl> findAllByHeroIdIn(List<UUID> heroIds);
 
     void deleteAllByHeroId(UUID heroId);
 }

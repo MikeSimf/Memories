@@ -9,7 +9,8 @@ import org.springframework.transaction.annotation.Transactional;
 import ru.dndmemory.config.AppProperties;
 import ru.dndmemory.domain.entity.Campaign;
 import ru.dndmemory.domain.entity.CampaignImpl;
-import ru.dndmemory.domain.ChangeLog;
+import ru.dndmemory.domain.entity.ChangeLog;
+import ru.dndmemory.domain.entity.ChangeLogImpl;
 import ru.dndmemory.repo.CampaignRepository;
 import ru.dndmemory.repo.ChangeLogRepository;
 import ru.dndmemory.repo.InviteRepository;
@@ -62,7 +63,7 @@ public class MaintenanceJob {
     }
 
     private int compactByRows(java.util.UUID campaignId, int maxRows) {
-        List<ChangeLog> newest = changeLogRepository.findAllByCampaignIdOrderByRevisionDesc(
+        List<? extends ChangeLog> newest = changeLogRepository.findAllByCampaignIdOrderByRevisionDesc(
                 campaignId, PageRequest.of(0, maxRows + 1));
         if (newest.size() <= maxRows) {
             return 0;

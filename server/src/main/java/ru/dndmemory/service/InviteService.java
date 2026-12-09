@@ -9,7 +9,8 @@ import ru.dndmemory.domain.entity.CampaignImpl;
 import ru.dndmemory.domain.ChangeOp;
 import ru.dndmemory.domain.entity.Hero;
 import ru.dndmemory.domain.entity.HeroImpl;
-import ru.dndmemory.domain.Invite;
+import ru.dndmemory.domain.entity.Invite;
+import ru.dndmemory.domain.entity.InviteImpl;
 import ru.dndmemory.domain.entity.Member;
 import ru.dndmemory.domain.entity.MemberImpl;
 import ru.dndmemory.domain.MemberRole;
@@ -71,7 +72,7 @@ public class InviteService {
             throw ApiException.validation("Нельзя пригласить второго владельца — выберите другую роль");
         }
         Instant now = Instant.now();
-        Invite invite = new Invite();
+        Invite invite = new InviteImpl();
         invite.setId(UUID.randomUUID());
         invite.setCampaignId(campaign.getId());
         invite.setToken(newToken());
@@ -83,7 +84,7 @@ public class InviteService {
         invite.setMaxUses(Invite.MAX_USES);
         invite.setUses(0);
         invite.setCreatedAt(now);
-        inviteRepository.save(invite);
+        inviteRepository.save((InviteImpl) invite);
         return toDto(invite);
     }
 
@@ -105,7 +106,7 @@ public class InviteService {
         Invite invite = inviteRepository.findByIdAndCampaignId(inviteId, campaignId)
                 .orElseThrow(() -> ApiException.notFound("Приглашение"));
         invite.setRevoked(true);
-        inviteRepository.save(invite);
+        inviteRepository.save((InviteImpl) invite);
     }
 
     /** Публичный предпросмотр приглашения — авторизация не требуется. */
@@ -142,7 +143,7 @@ public class InviteService {
 
         Member member = activate(campaign.getId(), userId, invite.getRole(), invite.getLinkedHeroId());
         invite.consume();
-        inviteRepository.save(invite);
+        inviteRepository.save((InviteImpl) invite);
         changeRecorder.record(campaign, ObjectType.MEMBER, member.getId(), ChangeOp.UPSERT,
                 MemberPayloads.of(member), userId, null, null);
 

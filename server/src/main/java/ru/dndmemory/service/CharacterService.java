@@ -120,7 +120,7 @@ public class CharacterService extends AbstractObjectService<CharacterImpl, Chara
         fields.put("klass", character.getKlass());
         fields.put("gender", character.getGender());
         fields.put("alive", character.getAlive());
-        ru.dndmemory.domain.CardTemplate template = cardTemplateService.match(type, "LIST", fields);
+        ru.dndmemory.domain.entity.CardTemplate template = cardTemplateService.match(type, "LIST", fields);
         return template == null ? null : template.getId();
     }
 

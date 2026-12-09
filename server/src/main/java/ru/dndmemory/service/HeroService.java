@@ -6,7 +6,8 @@ import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 import ru.dndmemory.domain.entity.HeroImpl;
 import ru.dndmemory.domain.entity.HeroImpl;
-import ru.dndmemory.domain.HeroItem;
+import ru.dndmemory.domain.entity.HeroItem;
+import ru.dndmemory.domain.entity.HeroItemImpl;
 import ru.dndmemory.domain.entity.Member;
 import ru.dndmemory.domain.entity.MemberImpl;
 import ru.dndmemory.domain.ObjectType;
@@ -168,7 +169,7 @@ public class HeroService extends AbstractObjectService<HeroImpl, HeroDtos.HeroDt
         fields.put("klass", hero.getKlass());
         fields.put("gender", hero.getGender());
         fields.put("alive", hero.getAlive());
-        ru.dndmemory.domain.CardTemplate template = cardTemplateService.match(type, "LIST", fields);
+        ru.dndmemory.domain.entity.CardTemplate template = cardTemplateService.match(type, "LIST", fields);
         return template == null ? null : template.getId();
     }
 
@@ -261,7 +262,7 @@ public class HeroService extends AbstractObjectService<HeroImpl, HeroDtos.HeroDt
             if (name.isEmpty()) {
                 continue;
             }
-            HeroItem item = new HeroItem();
+            HeroItem item = new HeroItemImpl();
             item.setId(UUID.randomUUID());
             item.setHeroId(hero.getId());
             item.setName(name);
@@ -275,7 +276,7 @@ public class HeroService extends AbstractObjectService<HeroImpl, HeroDtos.HeroDt
                 item.setNotes(text(node.get("notes")));
             }
             item.setPosition(position++);
-            heroItemRepository.save(item);
+            heroItemRepository.save((HeroItemImpl) item);
         }
     }
 }

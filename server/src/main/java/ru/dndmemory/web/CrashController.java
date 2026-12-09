@@ -10,7 +10,8 @@ import org.springframework.web.bind.annotation.RequestBody;
 import org.springframework.web.bind.annotation.ResponseStatus;
 import org.springframework.web.bind.annotation.RestController;
 import ru.dndmemory.config.AppProperties;
-import ru.dndmemory.domain.CrashReport;
+import ru.dndmemory.domain.entity.CrashReport;
+import ru.dndmemory.domain.entity.CrashReportImpl;
 import ru.dndmemory.repo.CrashReportRepository;
 import ru.dndmemory.repo.UserRepository;
 import ru.dndmemory.security.UserPrincipal;
@@ -46,14 +47,14 @@ public class CrashController {
     @ResponseStatus(HttpStatus.CREATED)
     public void report(@AuthenticationPrincipal UserPrincipal principal,
                        @Valid @RequestBody CrashRequest request) {
-        CrashReport report = new CrashReport();
+        CrashReport report = new CrashReportImpl();
         report.setId(UUID.randomUUID());
         report.setUserId(principal == null ? null : principal.getId());
         report.setAppVersion(request.getAppVersion());
         report.setDevice(request.getDevice());
         report.setStacktrace(request.getStacktrace());
         report.setCreatedAt(Instant.now());
-        repository.save(report);
+        repository.save((CrashReportImpl) report);
     }
 
     private boolean isAdminEmail(ru.dndmemory.domain.entity.User user) {
@@ -63,7 +64,7 @@ public class CrashController {
     }
 
     @GetMapping("/api/admin/crashes")
-    public List<CrashReport> list(@AuthenticationPrincipal UserPrincipal principal) {
+    public List<? extends CrashReport> list(@AuthenticationPrincipal UserPrincipal principal) {
         boolean allowed = principal != null
                 && userRepository.findById(principal.getId())
                 .map(user -> user.isSuperuser() || isAdminEmail(user))

@@ -6,7 +6,8 @@ import org.junit.jupiter.api.Test;
 import ru.dndmemory.config.AppProperties;
 import ru.dndmemory.domain.entity.Campaign;
 import ru.dndmemory.domain.entity.CampaignImpl;
-import ru.dndmemory.domain.Invite;
+import ru.dndmemory.domain.entity.Invite;
+import ru.dndmemory.domain.entity.InviteImpl;
 import ru.dndmemory.domain.entity.Member;
 import ru.dndmemory.domain.entity.MemberImpl;
 import ru.dndmemory.domain.MemberRole;
@@ -72,8 +73,8 @@ class InviteServiceTest {
         return campaign;
     }
 
-    private Invite freshInvite(String token) {
-        Invite invite = new Invite();
+    private InviteImpl freshInvite(String token) {
+        InviteImpl invite = new InviteImpl();
         invite.setId(UUID.randomUUID());
         invite.setCampaignId(campaignId);
         invite.setToken(token);
@@ -100,7 +101,7 @@ class InviteServiceTest {
     @Test
     @DisplayName("Принятие приглашения гасит его: uses = 1, повторно недействительно")
     void acceptingConsumesInvite() {
-        Invite invite = freshInvite("ABCDEFGH");
+        InviteImpl invite = freshInvite("ABCDEFGH");
         when(inviteRepository.findByToken("ABCDEFGH")).thenReturn(Optional.of(invite));
         when(campaignRepository.findForUpdate(campaignId)).thenReturn(Optional.of(campaign()));
         when(memberRepository.findByCampaignIdAndUserId(any(), any())).thenReturn(Optional.empty());
@@ -113,7 +114,7 @@ class InviteServiceTest {
         assertEquals(MemberRole.EDITOR_HERO, response.getRole());
         assertEquals(1, invite.getUses());
         assertFalse(invite.isValid(), "после принятия приглашение недействительно");
-        verify(inviteRepository).save(invite);
+        verify(inviteRepository).save((InviteImpl) invite);
 
         // второе принятие того же токена — отказ
         assertThrows(ApiException.class, () -> service.accept("ABCDEFGH", UUID.randomUUID()));
@@ -122,7 +123,7 @@ class InviteServiceTest {
     @Test
     @DisplayName("Просроченное приглашение не принимается")
     void expiredInviteIsRejected() {
-        Invite invite = freshInvite("ABCDEFGH");
+        InviteImpl invite = freshInvite("ABCDEFGH");
         invite.setExpiresAt(Instant.now().minus(1, ChronoUnit.HOURS));
         when(inviteRepository.findByToken("ABCDEFGH")).thenReturn(Optional.of(invite));
 

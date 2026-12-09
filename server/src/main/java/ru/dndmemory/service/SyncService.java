@@ -10,7 +10,8 @@ import org.springframework.transaction.annotation.Transactional;
 import ru.dndmemory.config.AppProperties;
 import ru.dndmemory.domain.entity.Campaign;
 import ru.dndmemory.domain.entity.CampaignImpl;
-import ru.dndmemory.domain.ChangeLog;
+import ru.dndmemory.domain.entity.ChangeLog;
+import ru.dndmemory.domain.entity.ChangeLogImpl;
 import ru.dndmemory.domain.ChangeOp;
 import ru.dndmemory.domain.entity.Member;
 import ru.dndmemory.domain.entity.MemberImpl;
@@ -239,11 +240,11 @@ public class SyncService {
             throw ApiException.resyncRequired();
         }
         int pageSize = limit <= 0 ? DEFAULT_LIMIT : Math.min(limit, DEFAULT_LIMIT);
-        List<ChangeLog> raw = changeLogRepository.findAllByCampaignIdAndRevisionGreaterThanOrderByRevisionAsc(
+        List<? extends ChangeLog> raw = changeLogRepository.findAllByCampaignIdAndRevisionGreaterThanOrderByRevisionAsc(
                 campaignId, since, PageRequest.of(0, pageSize + 1));
 
         boolean hasMore = raw.size() > pageSize;
-        List<ChangeLog> page = hasMore ? raw.subList(0, pageSize) : raw;
+        List<? extends ChangeLog> page = hasMore ? raw.subList(0, pageSize) : raw;
 
         List<SyncDtos.ChangeDto> changes = new ArrayList<>();
         long lastRevision = since;

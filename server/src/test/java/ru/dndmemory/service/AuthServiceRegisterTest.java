@@ -5,7 +5,8 @@ import org.junit.jupiter.api.DisplayName;
 import org.junit.jupiter.api.Test;
 import org.springframework.security.crypto.password.PasswordEncoder;
 import ru.dndmemory.config.AppProperties;
-import ru.dndmemory.domain.RefreshToken;
+import ru.dndmemory.domain.entity.RefreshToken;
+import ru.dndmemory.domain.entity.RefreshTokenImpl;
 import ru.dndmemory.domain.entity.User;
 import ru.dndmemory.domain.entity.UserImpl;
 import ru.dndmemory.repo.RefreshTokenRepository;
@@ -102,7 +103,7 @@ class AuthServiceRegisterTest {
         assertEquals("gm@example.com", savedUser.getValue().getEmail());
         assertFalse(savedUser.getValue().isEmailVerified());
 
-        var savedToken = org.mockito.ArgumentCaptor.forClass(RefreshToken.class);
+        var savedToken = org.mockito.ArgumentCaptor.forClass(RefreshTokenImpl.class);
         verify(refreshTokenRepository).save(savedToken.capture());
         assertEquals("android", savedToken.getValue().getPlatform());
         long days = Duration.between(Instant.now(), savedToken.getValue().getExpiresAt()).toDays();
@@ -118,7 +119,7 @@ class AuthServiceRegisterTest {
         authService.register(request("master", null, null));
 
         verifyNoInteractions(inviteService);
-        var savedToken = org.mockito.ArgumentCaptor.forClass(RefreshToken.class);
+        var savedToken = org.mockito.ArgumentCaptor.forClass(RefreshTokenImpl.class);
         verify(refreshTokenRepository).save(savedToken.capture());
         assertEquals("web", savedToken.getValue().getPlatform());
         long days = Duration.between(Instant.now(), savedToken.getValue().getExpiresAt()).toDays();

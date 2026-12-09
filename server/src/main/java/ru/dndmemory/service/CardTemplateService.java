@@ -3,8 +3,10 @@ package ru.dndmemory.service;
 import lombok.RequiredArgsConstructor;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
-import ru.dndmemory.domain.CardBlock;
-import ru.dndmemory.domain.CardTemplate;
+import ru.dndmemory.domain.entity.CardBlock;
+import ru.dndmemory.domain.entity.CardBlockImpl;
+import ru.dndmemory.domain.entity.CardTemplate;
+import ru.dndmemory.domain.entity.CardTemplateImpl;
 import ru.dndmemory.repo.CardTemplateRepository;
 import ru.dndmemory.web.ApiException;
 
@@ -88,7 +90,7 @@ public class CardTemplateService {
         if (request.objectType == null) {
             throw ApiException.badRequest("Укажите тип объекта");
         }
-        CardTemplate template = request.id == null ? new CardTemplate()
+        CardTemplate template = request.id == null ? new CardTemplateImpl()
                 : repository.findById(request.id).orElseThrow(() -> ApiException.notFound("Карточка"));
         if (template.getId() == null) {
             template.setId(UUID.randomUUID());
@@ -106,7 +108,7 @@ public class CardTemplateService {
         int order = 0;
         for (BlockRequest blockRequest : request.blocks) {
             if (blockRequest.field == null || blockRequest.field.isBlank()) continue;
-            CardBlock block = new CardBlock();
+            CardBlock block = new CardBlockImpl();
             block.setId(UUID.randomUUID());
             block.setTemplate(template);
             block.setField(blockRequest.field);
@@ -122,7 +124,7 @@ public class CardTemplateService {
             block.setZIndex(blockRequest.zIndex);
             template.getBlocks().add(block);
         }
-        template = repository.save(template);
+        template = repository.save((CardTemplateImpl) template);
         return toDto(template);
     }
 
@@ -162,7 +164,7 @@ public class CardTemplateService {
     /** Первая карточка по убыванию приоритета, чья формула истинна. */
     @Transactional(readOnly = true)
     public CardTemplate match(String objectType, String kind, Map<String, Object> fields) {
-        List<CardTemplate> candidates = repository
+        List<? extends CardTemplate> candidates = repository
                 .findAllByObjectTypeAndKindOrderByPriorityDesc(objectType, kind);
         for (CardTemplate template : candidates) {
             if (template.isDefault() || CardFormula.matches(template.getFormula(), fields)) {

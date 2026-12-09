@@ -7,7 +7,8 @@ import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 import org.springframework.web.multipart.MultipartFile;
 import ru.dndmemory.config.AppProperties;
-import ru.dndmemory.domain.StoredFile;
+import ru.dndmemory.domain.entity.StoredFile;
+import ru.dndmemory.domain.entity.StoredFileImpl;
 import ru.dndmemory.repo.StoredFileRepository;
 import ru.dndmemory.web.ApiException;
 
@@ -54,14 +55,14 @@ public class FileStorageService {
             throw new IllegalStateException("Не удалось сохранить файл", e);
         }
 
-        StoredFile stored = new StoredFile();
+        StoredFile stored = new StoredFileImpl();
         stored.setId(id);
         stored.setOwnerUserId(ownerUserId);
         stored.setFileName(safeName(file.getOriginalFilename()));
         stored.setContentType(file.getContentType() == null ? "application/octet-stream" : file.getContentType());
         stored.setSizeBytes(file.getSize());
         stored.setStoragePath(target.toString());
-        return repository.save(stored);
+        return repository.save((StoredFileImpl) stored);
     }
 
     @Transactional(readOnly = true)
