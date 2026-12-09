@@ -5,8 +5,7 @@ import javax.persistence.Id;
 import java.util.UUID;
 
 /** Общие поля объекта справочника. */
-public interface GameEntity extends CampaignOwned, Auditable, Syncable, Named, ImageExtender,
-        GameEntityExtender, NamedExtender, SyncExtended {
+public interface GameEntity extends CampaignOwned, Auditable, Syncable, Named, ImageExtender {
 
     @Id
     UUID getId();

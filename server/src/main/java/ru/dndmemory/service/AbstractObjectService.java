@@ -9,10 +9,8 @@ import org.springframework.transaction.annotation.Transactional;
 import ru.dndmemory.domain.entity.Campaign;
 import ru.dndmemory.domain.entity.CampaignImpl;
 import ru.dndmemory.domain.ChangeOp;
-import ru.dndmemory.domain.extender.GameEntityExtender;
+import ru.dndmemory.domain.extender.GameEntity;
 import ru.dndmemory.domain.extender.ImageExtender;
-import ru.dndmemory.domain.extender.NamedExtender;
-import ru.dndmemory.domain.extender.SyncExtended;
 import ru.dndmemory.domain.entity.Member;
 import ru.dndmemory.domain.entity.MemberImpl;
 import ru.dndmemory.domain.ObjectType;
@@ -43,7 +41,7 @@ import java.util.UUID;
  * (docs/redesign-v2.md, раздел 3).</p>
  */
 public abstract class AbstractObjectService<
-        E extends GameEntityExtender & NamedExtender & SyncExtended & ImageExtender, D>
+        E extends GameEntity, D>
         implements ObjectSyncHandler {
 
     protected static final int DEFAULT_LIMIT = 50;

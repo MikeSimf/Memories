@@ -7,10 +7,11 @@ import ru.dndmemory.domain.entity.Hero;
 import ru.dndmemory.domain.entity.Item;
 import ru.dndmemory.domain.entity.Location;
 import ru.dndmemory.domain.extender.GameEntity;
-import ru.dndmemory.domain.extender.GameEntityExtender;
+import ru.dndmemory.domain.extender.Auditable;
+import ru.dndmemory.domain.extender.CampaignOwned;
 import ru.dndmemory.domain.extender.ImageExtender;
-import ru.dndmemory.domain.extender.NamedExtender;
-import ru.dndmemory.domain.extender.SyncExtended;
+import ru.dndmemory.domain.extender.Named;
+import ru.dndmemory.domain.extender.Syncable;
 
 import java.util.List;
 
@@ -27,7 +28,7 @@ import static org.junit.jupiter.api.Assertions.assertTrue;
 class ObjectExtenderTest {
 
     private static final List<Class<?>> EXTENDERS = List.of(
-            GameEntityExtender.class, NamedExtender.class, SyncExtended.class, ImageExtender.class);
+            CampaignOwned.class, Auditable.class, Syncable.class, Named.class, ImageExtender.class);
 
     private static final List<Class<?>> ENTITIES = List.of(
             Hero.class, Character.class, Location.class, Item.class);

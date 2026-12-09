@@ -14,20 +14,28 @@ import java.time.Instant;
 @Access(AccessType.FIELD)
 public class ItemImpl implements Item {
 
+    @Column(name = "campaign_id", nullable = false)
     private UUID campaignId;
 
+    @Column(name = "created_by", nullable = false)
     private UUID createdBy;
 
+    @Column(name = "updated_by", nullable = false)
     private UUID updatedBy;
 
+    @Column(name = "created_at", nullable = false)
     private Instant createdAt;
 
+    @Column(name = "updated_at", nullable = false)
     private Instant updatedAt;
 
+    @Column(nullable = false)
     private long revision;
 
+    @Column(nullable = false)
     private boolean deleted;
 
+    @Column(nullable = false, length = 200)
     private String name;
 
     @Column(columnDefinition = "jsonb")
