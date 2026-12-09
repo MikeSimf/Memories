@@ -7,7 +7,8 @@ import ru.dndmemory.domain.Campaign;
 import ru.dndmemory.domain.ChangeOp;
 import ru.dndmemory.domain.Member;
 import ru.dndmemory.domain.ObjectType;
-import ru.dndmemory.domain.Retelling;
+import ru.dndmemory.domain.entity.Retelling;
+import ru.dndmemory.domain.entity.RetellingImpl;
 import ru.dndmemory.domain.RetellingStatus;
 import ru.dndmemory.repo.CampaignRepository;
 import ru.dndmemory.repo.RetellingRepository;
@@ -50,9 +51,10 @@ public class RetellingService {
     public List<RetellingDtos.RetellingDto> list(UUID campaignId, UUID userId, String query, UUID authorEntityId) {
         permissionService.requireMember(campaignId, userId);
         ObjectIndexService.ObjectContext context = objectIndexService.context(campaignId);
-        List<Retelling> retellings = retellingRepository
+        List<RetellingImpl> retellings = retellingRepository
                 .findAllByCampaignIdAndDeletedFalseOrderByCreatedAtDesc(campaignId);
         Map<UUID, String> userNames = userNames(retellings);
+        Map<UUID, ChronicleRef> chronicles = chronicles(retellings.stream().map(Retelling::getChronicleId).collect(java.util.stream.Collectors.toSet()));
         List<RetellingDtos.RetellingDto> result = new ArrayList<>();
         for (Retelling retelling : retellings) {
             if (authorEntityId != null && !authorEntityId.equals(retelling.getAuthorEntityId())) {
@@ -61,7 +63,7 @@ public class RetellingService {
             if (query != null && !query.trim().isEmpty() && !matches(retelling, query)) {
                 continue;
             }
-            result.add(toDto(retelling, context, userNames));
+            result.add(toDto(retelling, context, userNames, chronicles));
         }
         return result;
     }
@@ -85,7 +87,7 @@ public class RetellingService {
         UUID clientId = request.getClientId() != null ? request.getClientId()
                 : (request.getId() != null ? request.getId() : UUID.randomUUID());
         Retelling existing = retellingRepository.findByCampaignIdAndClientId(campaignId, clientId).orElse(null);
-        Retelling retelling = existing != null ? existing : new Retelling();
+        Retelling retelling = existing != null ? existing : new RetellingImpl();
         if (existing == null) {
             retelling.setId(request.getId() != null ? request.getId() : UUID.randomUUID());
             retelling.setClientId(clientId);
@@ -102,7 +104,7 @@ public class RetellingService {
         retelling.setUpdatedAt(Instant.now());
         retelling.setDeleted(false);
         retelling.setRevision(campaign.getRevision() + 1);
-        retellingRepository.save(retelling);
+        retellingRepository.save((RetellingImpl) retelling);
 
         RetellingDtos.RetellingDto dto = toDto(retelling, objectIndexService.context(campaignId),
                 userNames(Collections.singletonList(retelling)));
@@ -136,7 +138,7 @@ public class RetellingService {
         retelling.setUpdatedBy(userId);
         retelling.setUpdatedAt(Instant.now());
         retelling.setRevision(campaign.getRevision() + 1);
-        retellingRepository.save(retelling);
+        retellingRepository.save((RetellingImpl) retelling);
 
         RetellingDtos.RetellingDto dto = toDto(retelling, objectIndexService.context(campaignId),
                 userNames(Collections.singletonList(retelling)));
@@ -156,7 +158,7 @@ public class RetellingService {
         retelling.setUpdatedBy(userId);
         retelling.setUpdatedAt(Instant.now());
         retelling.setRevision(campaign.getRevision() + 1);
-        retellingRepository.save(retelling);
+        retellingRepository.save((RetellingImpl) retelling);
         changeRecorder.record(campaign, ObjectType.RETELLING, retelling.getId(), ChangeOp.DELETE,
                 changeRecorder.tombstone(retelling.getId(), ObjectType.RETELLING,
                         retelling.getRevision(), retelling.getUpdatedAt()),
@@ -200,10 +202,28 @@ public class RetellingService {
 
     public RetellingDtos.RetellingDto toDto(Retelling retelling, ObjectIndexService.ObjectContext context,
                                             Map<UUID, String> userNames) {
+        return toDto(retelling, context, userNames, chronicles(Collections.singleton(retelling.getChronicleId())));
+    }
+
+    public RetellingDtos.RetellingDto toDto(Retelling retelling, ObjectIndexService.ObjectContext context,
+                                            Map<UUID, String> userNames, Map<UUID, ChronicleRef> chronicles) {
         List<LinkDto> links = objectIndexService.links(context, retelling.getBody());
-        ChronicleRef chronicle = chronicle(retelling.getChronicleId());
+        ChronicleRef chronicle = chronicles.get(retelling.getChronicleId());
         return dtoMapper.toRetelling(retelling, links, userNames, context.nameOf(retelling.getAuthorEntityId()),
                 chronicle == null ? null : chronicle.name, chronicle == null ? null : chronicle.date);
+    }
+
+    private Map<UUID, ChronicleRef> chronicles(java.util.Collection<UUID> ids) {
+        Map<UUID, ChronicleRef> result = new HashMap<>();
+        List<UUID> present = ids.stream().filter(java.util.Objects::nonNull).distinct().collect(java.util.stream.Collectors.toList());
+        if (present.isEmpty()) return result;
+        String placeholders = present.stream().map(id -> "?").collect(java.util.stream.Collectors.joining(","));
+        jdbc.query("select id, name, session_date from chronicles where deleted = false and id in (" + placeholders + ")",
+                rs -> {
+                    result.put(UUID.fromString(rs.getString("id")), new ChronicleRef(rs.getString("name"),
+                            rs.getDate("session_date") == null ? null : rs.getDate("session_date").toLocalDate()));
+                }, present.toArray());
+        return result;
     }
 
     /** Имена авторов правок всех пересказов кампании. */
@@ -212,7 +232,7 @@ public class RetellingService {
         return userNames(retellingRepository.findAllByCampaignIdAndDeletedFalseOrderByCreatedAtDesc(campaignId));
     }
 
-    private Map<UUID, String> userNames(List<Retelling> retellings) {
+    private Map<UUID, String> userNames(List<? extends Retelling> retellings) {
         Set<UUID> ids = new HashSet<>();
         for (Retelling retelling : retellings) {
             ids.add(retelling.getCreatedBy());

@@ -13,7 +13,8 @@ import ru.dndmemory.domain.ChangeLog;
 import ru.dndmemory.domain.ChangeOp;
 import ru.dndmemory.domain.Member;
 import ru.dndmemory.domain.ObjectType;
-import ru.dndmemory.domain.Retelling;
+import ru.dndmemory.domain.entity.Retelling;
+import ru.dndmemory.domain.entity.RetellingImpl;
 import ru.dndmemory.domain.RetellingStatus;
 import ru.dndmemory.repo.CampaignRepository;
 import ru.dndmemory.repo.ChangeLogRepository;
@@ -142,7 +143,7 @@ public class SyncService {
             server.setUpdatedBy(userId);
             server.setUpdatedAt(Instant.now());
             server.setRevision(campaign.getRevision() + 1);
-            retellingRepository.save(server);
+            retellingRepository.save((RetellingImpl) server);
             long revision = changeRecorder.record(campaign, ObjectType.RETELLING, server.getId(), ChangeOp.DELETE,
                     changeRecorder.tombstone(server.getId(), ObjectType.RETELLING,
                             server.getRevision(), server.getUpdatedAt()),
@@ -160,7 +161,7 @@ public class SyncService {
             if (member.getRole() == ru.dndmemory.domain.MemberRole.VIEWER) {
                 return rejected(campaign, userId, change, "forbidden", null);
             }
-            server = new Retelling();
+            server = new RetellingImpl();
             server.setId(objectId);
             server.setCampaignId(campaign.getId());
             server.setCreatedBy(userId);
@@ -215,7 +216,7 @@ public class SyncService {
         server.setUpdatedAt(clientUpdatedAt != null ? clientUpdatedAt : Instant.now());
         server.setDeleted(false);
         server.setRevision(campaign.getRevision() + 1);
-        retellingRepository.save(server);
+        retellingRepository.save((RetellingImpl) server);
 
         RetellingDtos.RetellingDto dto = retellingService.toDto(server,
                 objectIndexService.context(campaign.getId()), retellingService.userNames(campaign.getId()));
@@ -354,7 +355,7 @@ public class SyncService {
 
     private List<RetellingDtos.RetellingDto> retellingPage(UUID campaignId, int offset, int limit,
                                                            ObjectIndexService.ObjectContext context) {
-        List<Retelling> page = retellingRepository
+        List<RetellingImpl> page = retellingRepository
                 .findAllByCampaignIdAndDeletedFalse(campaignId,
                         PageRequest.of(Math.max(offset, 0), limit, Sort.by(Sort.Direction.DESC, "createdAt")))
                 .getContent();
