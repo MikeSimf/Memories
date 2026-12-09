@@ -4,12 +4,14 @@ import lombok.RequiredArgsConstructor;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 import ru.dndmemory.config.AppProperties;
-import ru.dndmemory.domain.Campaign;
+import ru.dndmemory.domain.entity.Campaign;
+import ru.dndmemory.domain.entity.CampaignImpl;
 import ru.dndmemory.domain.ChangeOp;
 import ru.dndmemory.domain.entity.Hero;
 import ru.dndmemory.domain.entity.HeroImpl;
 import ru.dndmemory.domain.Invite;
-import ru.dndmemory.domain.Member;
+import ru.dndmemory.domain.entity.Member;
+import ru.dndmemory.domain.entity.MemberImpl;
 import ru.dndmemory.domain.MemberRole;
 import ru.dndmemory.domain.MemberStatus;
 import ru.dndmemory.domain.ObjectType;
@@ -157,7 +159,7 @@ public class InviteService {
     private Member activate(UUID campaignId, UUID userId, MemberRole role, UUID linkedHeroId) {
         Member member = memberRepository.findByCampaignIdAndUserId(campaignId, userId).orElse(null);
         if (member == null) {
-            member = new Member();
+            member = new MemberImpl();
             member.setId(UUID.randomUUID());
             member.setCampaignId(campaignId);
             member.setUserId(userId);
@@ -169,7 +171,7 @@ public class InviteService {
         }
         member.setStatus(MemberStatus.ACTIVE);
         member.setUpdatedAt(Instant.now());
-        return memberRepository.save(member);
+        return memberRepository.save((MemberImpl) member);
     }
 
     private InviteDtos.InviteDto toDto(Invite invite) {

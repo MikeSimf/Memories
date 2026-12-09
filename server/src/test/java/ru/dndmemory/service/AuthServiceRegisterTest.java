@@ -6,7 +6,8 @@ import org.junit.jupiter.api.Test;
 import org.springframework.security.crypto.password.PasswordEncoder;
 import ru.dndmemory.config.AppProperties;
 import ru.dndmemory.domain.RefreshToken;
-import ru.dndmemory.domain.User;
+import ru.dndmemory.domain.entity.User;
+import ru.dndmemory.domain.entity.UserImpl;
 import ru.dndmemory.repo.RefreshTokenRepository;
 import ru.dndmemory.repo.UserRepository;
 import ru.dndmemory.security.JwtService;
@@ -57,10 +58,10 @@ class AuthServiceRegisterTest {
         jwt.setSecret("test-secret-for-register-tests-at-least-32-bytes");
         when(properties.getJwt()).thenReturn(jwt);
         when(passwordEncoder.encode(any())).thenReturn("hash");
-        when(userRepository.save(any(User.class))).thenAnswer(invocation -> invocation.getArgument(0));
-        when(jwtService.createAccessToken(any(User.class))).thenReturn("access-token");
+        when(userRepository.save(any(UserImpl.class))).thenAnswer(invocation -> invocation.getArgument(0));
+        when(jwtService.createAccessToken(any(UserImpl.class))).thenReturn("access-token");
         when(jwtService.getAccessTtlSeconds()).thenReturn(900L);
-        when(dtoMapper.toUser(any(User.class))).thenAnswer(invocation -> {
+        when(dtoMapper.toUser(any(UserImpl.class))).thenAnswer(invocation -> {
             User user = invocation.getArgument(0);
             return AuthDtos.UserDto.builder().id(user.getId()).login(user.getLogin()).build();
         });
@@ -95,7 +96,7 @@ class AuthServiceRegisterTest {
         // приглашение принимается тем же пользователем, которого только что создали
         verify(inviteService).accept(eq("ABCDEFGH"), any());
 
-        var savedUser = org.mockito.ArgumentCaptor.forClass(User.class);
+        var savedUser = org.mockito.ArgumentCaptor.forClass(UserImpl.class);
         verify(userRepository).save(savedUser.capture());
         assertEquals("master", savedUser.getValue().getLogin());
         assertEquals("gm@example.com", savedUser.getValue().getEmail());
@@ -131,14 +132,14 @@ class AuthServiceRegisterTest {
 
         ApiException error = assertThrows(ApiException.class, () -> authService.register(request("master", null, null)));
         assertEquals("login_taken", error.getCode());
-        verify(userRepository, never()).save(any(User.class));
+        verify(userRepository, never()).save(any(UserImpl.class));
         verifyNoInteractions(inviteService);
     }
 
     @Test
     @DisplayName("Вход не зависит от регистра логина")
     void loginIgnoresCase() {
-        User user = new User();
+        UserImpl user = new UserImpl();
         user.setId(java.util.UUID.randomUUID());
         user.setLogin("master");
         user.setEmail("gm@example.com");

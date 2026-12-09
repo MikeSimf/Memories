@@ -7,7 +7,8 @@ import io.jsonwebtoken.SignatureAlgorithm;
 import io.jsonwebtoken.security.Keys;
 import org.springframework.stereotype.Service;
 import ru.dndmemory.config.AppProperties;
-import ru.dndmemory.domain.User;
+import ru.dndmemory.domain.entity.User;
+import ru.dndmemory.domain.entity.UserImpl;
 
 import java.nio.charset.StandardCharsets;
 import java.security.Key;

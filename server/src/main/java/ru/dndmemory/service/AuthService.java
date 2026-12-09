@@ -7,7 +7,8 @@ import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 import ru.dndmemory.config.AppProperties;
 import ru.dndmemory.domain.RefreshToken;
-import ru.dndmemory.domain.User;
+import ru.dndmemory.domain.entity.User;
+import ru.dndmemory.domain.entity.UserImpl;
 import ru.dndmemory.repo.RefreshTokenRepository;
 import ru.dndmemory.repo.UserRepository;
 import ru.dndmemory.security.JwtService;
@@ -51,7 +52,7 @@ public class AuthService {
             email = null;
         }
 
-        User user = new User();
+        User user = new UserImpl();
         user.setId(UUID.randomUUID());
         user.setLogin(login);
         user.setEmail(email);
@@ -60,7 +61,7 @@ public class AuthService {
         user.setEmailVerified(false);
         user.setCreatedAt(Instant.now());
         user.setUpdatedAt(Instant.now());
-        userRepository.save(user);
+        userRepository.save((UserImpl) user);
         // Письмо с подтверждением — только если почта указана.
         if (user.getEmail() != null) {
             emailVerificationService.send(user);
@@ -86,7 +87,7 @@ public class AuthService {
 
     /** Логин хранится в нижнем регистре — регистр при входе не важен. */
     @Transactional(readOnly = true)
-    public Optional<User> findByLogin(String login) {
+    public Optional<UserImpl> findByLogin(String login) {
         if (login == null || login.trim().isEmpty()) {
             return Optional.empty();
         }
@@ -160,7 +161,7 @@ public class AuthService {
             }
         }
         user.setUpdatedAt(Instant.now());
-        userRepository.save(user);
+        userRepository.save((UserImpl) user);
         return user;
     }
 
@@ -174,7 +175,7 @@ public class AuthService {
         }
         user.setPasswordHash(passwordEncoder.encode(request.getNewPassword()));
         user.setUpdatedAt(Instant.now());
-        userRepository.save(user);
+        userRepository.save((UserImpl) user);
     }
 
     public long accessTokenTtlSeconds() {

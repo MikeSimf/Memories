@@ -6,7 +6,8 @@ import org.junit.jupiter.api.Test;
 import org.junit.jupiter.api.extension.ExtendWith;
 import org.mockito.Mock;
 import org.mockito.junit.jupiter.MockitoExtension;
-import ru.dndmemory.domain.Member;
+import ru.dndmemory.domain.entity.Member;
+import ru.dndmemory.domain.entity.MemberImpl;
 import ru.dndmemory.domain.MemberRole;
 import ru.dndmemory.repo.MemberRepository;
 
@@ -33,7 +34,7 @@ class PermissionServiceTest {
     }
 
     private Member member(MemberRole role) {
-        Member member = new Member();
+        Member member = new MemberImpl();
         member.setId(UUID.randomUUID());
         member.setRole(role);
         return member;

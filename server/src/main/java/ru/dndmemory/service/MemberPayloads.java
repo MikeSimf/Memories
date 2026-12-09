@@ -1,6 +1,7 @@
 package ru.dndmemory.service;
 
-import ru.dndmemory.domain.Member;
+import ru.dndmemory.domain.entity.Member;
+import ru.dndmemory.domain.entity.MemberImpl;
 import ru.dndmemory.domain.MemberStatus;
 
 import java.util.LinkedHashMap;

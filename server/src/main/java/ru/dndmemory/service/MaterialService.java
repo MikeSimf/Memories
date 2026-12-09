@@ -4,7 +4,8 @@ import com.fasterxml.jackson.databind.JsonNode;
 import com.fasterxml.jackson.databind.ObjectMapper;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
-import ru.dndmemory.domain.Material;
+import ru.dndmemory.domain.entity.Material;
+import ru.dndmemory.domain.entity.MaterialImpl;
 import ru.dndmemory.domain.ObjectType;
 import ru.dndmemory.repo.CampaignRepository;
 import ru.dndmemory.repo.GameEntityRepository;
@@ -22,7 +23,7 @@ import java.util.UUID;
  * участники (docs/roles.md).
  */
 @Service
-public class MaterialService extends AbstractObjectService<Material, MaterialDtos.MaterialDto> {
+public class MaterialService extends AbstractObjectService<MaterialImpl, MaterialDtos.MaterialDto> {
 
     private final MaterialRepository materialRepository;
     private final MemberRepository memberRepository;
@@ -50,13 +51,13 @@ public class MaterialService extends AbstractObjectService<Material, MaterialDto
     }
 
     @Override
-    protected GameEntityRepository<Material> repository() {
+    protected GameEntityRepository<MaterialImpl> repository() {
         return materialRepository;
     }
 
     @Override
-    protected Material newEntity() {
-        return new Material();
+    protected MaterialImpl newEntity() {
+        return new MaterialImpl();
     }
 
     @Override
@@ -78,7 +79,7 @@ public class MaterialService extends AbstractObjectService<Material, MaterialDto
     }
 
     @Override
-    protected MaterialDtos.MaterialDto toDto(Material material, ObjectIndexService.ObjectContext context) {
+    protected MaterialDtos.MaterialDto toDto(MaterialImpl material, ObjectIndexService.ObjectContext context) {
         UUID viewer = currentUserId();
         boolean superuser = viewer != null && userRepository.findById(viewer)
                 .map(user -> user.isSuperuser()).orElse(false);
@@ -131,7 +132,7 @@ public class MaterialService extends AbstractObjectService<Material, MaterialDto
     }
 
     @Override
-    protected void applyPayload(Material material, JsonNode payload) {
+    protected void applyPayload(MaterialImpl material, JsonNode payload) {
         applyFiles(material, payload);
         if (payload == null) {
             return;

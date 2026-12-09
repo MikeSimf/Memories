@@ -4,7 +4,8 @@ import lombok.RequiredArgsConstructor;
 import org.springframework.jdbc.core.JdbcTemplate;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
-import ru.dndmemory.domain.Member;
+import ru.dndmemory.domain.entity.Member;
+import ru.dndmemory.domain.entity.MemberImpl;
 import ru.dndmemory.domain.MemberRole;
 import ru.dndmemory.repo.MemberRepository;
 import ru.dndmemory.repo.UserRepository;
@@ -174,7 +175,7 @@ public class QuestService {
                 .orElse(null);
         if (member != null) return member;
         if (users.findById(userId).map(u -> u.isSuperuser()).orElse(false)) {
-            Member synthetic = new Member();
+            Member synthetic = new MemberImpl();
             synthetic.setId(new UUID(0L, 0L));
             synthetic.setCampaignId(campaignId);
             synthetic.setUserId(userId);

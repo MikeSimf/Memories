@@ -7,7 +7,8 @@ import org.springframework.boot.CommandLineRunner;
 import org.springframework.security.crypto.password.PasswordEncoder;
 import org.springframework.stereotype.Component;
 import org.springframework.transaction.annotation.Transactional;
-import ru.dndmemory.domain.User;
+import ru.dndmemory.domain.entity.User;
+import ru.dndmemory.domain.entity.UserImpl;
 import ru.dndmemory.repo.UserRepository;
 
 import java.time.Instant;
@@ -37,8 +38,8 @@ public class SystemUserInitializer implements CommandLineRunner {
         if (systemPassword == null || systemPassword.trim().isEmpty()) {
             return;
         }
-        Optional<User> existing = userRepository.findByLogin("system");
-        User user = existing.orElseGet(User::new);
+        Optional<UserImpl> existing = userRepository.findByLogin("system");
+        UserImpl user = existing.orElseGet(UserImpl::new);
         if (existing.isEmpty()) {
             user.setId(java.util.UUID.randomUUID());
             user.setLogin("system");
@@ -51,6 +52,6 @@ public class SystemUserInitializer implements CommandLineRunner {
         user.setSuperuser(true);
         user.setEmailVerified(false);
         user.setUpdatedAt(Instant.now());
-        userRepository.save(user);
+        userRepository.save((UserImpl) user);
     }
 }

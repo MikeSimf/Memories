@@ -3,13 +3,16 @@ package ru.dndmemory.service;
 import lombok.RequiredArgsConstructor;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
-import ru.dndmemory.domain.Campaign;
+import ru.dndmemory.domain.entity.Campaign;
+import ru.dndmemory.domain.entity.CampaignImpl;
 import ru.dndmemory.domain.ChangeOp;
-import ru.dndmemory.domain.Member;
+import ru.dndmemory.domain.entity.Member;
+import ru.dndmemory.domain.entity.MemberImpl;
 import ru.dndmemory.domain.MemberRole;
 import ru.dndmemory.domain.MemberStatus;
 import ru.dndmemory.domain.ObjectType;
-import ru.dndmemory.domain.User;
+import ru.dndmemory.domain.entity.User;
+import ru.dndmemory.domain.entity.UserImpl;
 import ru.dndmemory.repo.CampaignRepository;
 import ru.dndmemory.repo.HeroRepository;
 import ru.dndmemory.repo.MemberRepository;
@@ -46,7 +49,7 @@ public class MemberService {
         List<Member> members = memberRepository.findAllByCampaignIdOrderByCreatedAtAsc(campaignId);
         List<CampaignDtos.MemberDto> result = new ArrayList<>();
         for (Member member : members) {
-            User user = userRepository.findById(member.getUserId()).orElse(null);
+            UserImpl user = userRepository.findById(member.getUserId()).orElse(null);
             result.add(dtoMapper.toMember(member, user, linkedHeroName(member.getLinkedHeroId())));
         }
         return result;
@@ -66,7 +69,7 @@ public class MemberService {
             throw ApiException.validation("Роль OWNER назначается только при создании кампании");
         }
 
-        Optional<User> existing = userRepository.findByEmailIgnoreCase(request.getEmail().trim());
+        Optional<UserImpl> existing = userRepository.findByEmailIgnoreCase(request.getEmail().trim());
         if (existing.isEmpty()) {
             InviteDtos.InviteDto invite = inviteService.createInternal(campaign, actorId, request.getRole(),
                     request.getLinkedHeroId(), null);
@@ -76,13 +79,13 @@ public class MemberService {
                     .build();
         }
 
-        User user = existing.get();
+        UserImpl user = existing.get();
         Member member = memberRepository.findByCampaignIdAndUserId(campaignId, user.getId()).orElse(null);
         if (member != null && member.getStatus() != MemberStatus.REMOVED) {
             throw ApiException.conflict("Этот пользователь уже участвует в кампании");
         }
         if (member == null) {
-            member = new Member();
+            member = new MemberImpl();
             member.setId(UUID.randomUUID());
             member.setCampaignId(campaignId);
             member.setUserId(user.getId());
@@ -92,7 +95,7 @@ public class MemberService {
         member.setLinkedHeroId(request.getLinkedHeroId());
         member.setStatus(MemberStatus.ACTIVE);
         member.setUpdatedAt(Instant.now());
-        memberRepository.save(member);
+        memberRepository.save((MemberImpl) member);
 
         long revision = changeRecorder.record(campaign, ObjectType.MEMBER, member.getId(), ChangeOp.UPSERT,
                 MemberPayloads.of(member), actorId, null, null);
@@ -123,11 +126,11 @@ public class MemberService {
             member.setLinkedHeroId(request.getLinkedHeroId());
         }
         member.setUpdatedAt(Instant.now());
-        memberRepository.save(member);
+        memberRepository.save((MemberImpl) member);
         changeRecorder.record(campaign, ObjectType.MEMBER, member.getId(), ChangeOp.UPSERT,
                 MemberPayloads.of(member), actorId, null, null);
 
-        User user = userRepository.findById(member.getUserId()).orElse(null);
+        UserImpl user = userRepository.findById(member.getUserId()).orElse(null);
         return dtoMapper.toMember(member, user, linkedHeroName(member.getLinkedHeroId()));
     }
 
@@ -155,14 +158,14 @@ public class MemberService {
         actor.setUpdatedAt(Instant.now());
         campaign.setOwnerUserId(target.getUserId());
         campaign.setUpdatedAt(Instant.now());
-        memberRepository.save(target);
-        memberRepository.save(actor);
+        memberRepository.save((MemberImpl) target);
+        memberRepository.save((MemberImpl) actor);
         changeRecorder.record(campaign, ObjectType.MEMBER, target.getId(), ChangeOp.UPSERT,
                 MemberPayloads.of(target), actorId, null, null);
         changeRecorder.record(campaign, ObjectType.MEMBER, actor.getId(), ChangeOp.UPSERT,
                 MemberPayloads.of(actor), actorId, null, null);
 
-        User user = userRepository.findById(target.getUserId()).orElse(null);
+        UserImpl user = userRepository.findById(target.getUserId()).orElse(null);
         return dtoMapper.toMember(target, user, linkedHeroName(target.getLinkedHeroId()));
     }
 
@@ -179,7 +182,7 @@ public class MemberService {
                 .orElseThrow(() -> ApiException.notFound("Кампания"));
         member.setStatus(MemberStatus.REMOVED);
         member.setUpdatedAt(Instant.now());
-        memberRepository.save(member);
+        memberRepository.save((MemberImpl) member);
         changeRecorder.record(campaign, ObjectType.MEMBER, member.getId(), ChangeOp.DELETE,
                 MemberPayloads.of(member), actorId, null, null);
     }

@@ -2,7 +2,8 @@ package ru.dndmemory.security;
 
 import lombok.RequiredArgsConstructor;
 import org.springframework.stereotype.Service;
-import ru.dndmemory.domain.Member;
+import ru.dndmemory.domain.entity.Member;
+import ru.dndmemory.domain.entity.MemberImpl;
 import ru.dndmemory.domain.MemberRole;
 import ru.dndmemory.domain.MemberStatus;
 import ru.dndmemory.repo.MemberRepository;
@@ -36,7 +37,7 @@ public class PermissionService {
         // Суперпользователь system работает как владелец любой кампании, но
         // строки участника у него нет — поэтому собираем её на время запроса.
         if (userRepository.findById(userId).map(u -> u.isSuperuser()).orElse(false)) {
-            Member synthetic = new Member();
+            Member synthetic = new MemberImpl();
             synthetic.setId(new UUID(0L, 0L));
             synthetic.setCampaignId(campaignId);
             synthetic.setUserId(userId);

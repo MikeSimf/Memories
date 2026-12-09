@@ -25,7 +25,7 @@ public interface Character extends GameEntity {
     Boolean getAlive();
     void setAlive(Boolean alive);
 
-    @DefaultValue("\"unknown\"")
+    @DefaultValue("unknown")
     @Column(length = 16, nullable = false)
     String getGender();
     void setGender(String gender);

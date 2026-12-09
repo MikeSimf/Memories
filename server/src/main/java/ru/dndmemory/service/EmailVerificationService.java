@@ -6,7 +6,8 @@ import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 import ru.dndmemory.config.AppProperties;
 import ru.dndmemory.domain.EmailVerificationToken;
-import ru.dndmemory.domain.User;
+import ru.dndmemory.domain.entity.User;
+import ru.dndmemory.domain.entity.UserImpl;
 import ru.dndmemory.repo.EmailVerificationRepository;
 import ru.dndmemory.repo.UserRepository;
 import ru.dndmemory.web.ApiException;
@@ -77,7 +78,7 @@ public class EmailVerificationService {
                 .orElseThrow(() -> ApiException.badRequest("Пользователь не найден"));
         user.setEmailVerified(true);
         user.setUpdatedAt(Instant.now());
-        userRepository.save(user);
+        userRepository.save((UserImpl) user);
         entity.setUsed(true);
         tokenRepository.save(entity);
     }

@@ -56,7 +56,7 @@ public class CrashController {
         repository.save(report);
     }
 
-    private boolean isAdminEmail(ru.dndmemory.domain.User user) {
+    private boolean isAdminEmail(ru.dndmemory.domain.entity.User user) {
         String admin = properties.getAdminEmail();
         return admin != null && !admin.isEmpty()
                 && admin.trim().equalsIgnoreCase(user.getEmail());

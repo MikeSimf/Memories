@@ -1,7 +1,9 @@
 package ru.dndmemory.service;
 
-import ru.dndmemory.domain.Campaign;
-import ru.dndmemory.domain.Member;
+import ru.dndmemory.domain.entity.Campaign;
+import ru.dndmemory.domain.entity.CampaignImpl;
+import ru.dndmemory.domain.entity.Member;
+import ru.dndmemory.domain.entity.MemberImpl;
 import ru.dndmemory.domain.ObjectType;
 import ru.dndmemory.web.dto.SyncDtos;
 

@@ -82,8 +82,9 @@ function generate(file) {
     const fieldType = implType(member.type)
     const defaults = member.annotations.find((a) => a.includes('@DefaultValue'))
     let defaultValue = defaults ? defaults.match(/@DefaultValue\((.*)\)$/)[1] : null
-    if (defaultValue != null && /^(int|long|boolean|Integer|Long|Boolean|float|double)$/.test(member.type)) {
+    if (defaultValue != null) {
       defaultValue = defaultValue.replace(/^\"|\"$/g, '')
+      if (member.type === 'String') defaultValue = '"' + defaultValue.replace(/\\/g, '\\\\').replace(/"/g, '\\"') + '"'
     }
     const annotations = member.annotations.filter((a) => !/@Override/.test(a) && !a.includes('@DefaultValue')).map((a) => '    ' + a).join('\n')
     const initializer = defaultValue != null ? ` = ${defaultValue}` : (fieldType.startsWith('List<') ? ' = new java.util.ArrayList<>()' : '')
@@ -115,7 +116,9 @@ function generate(file) {
   if (/\bUUID\b/.test(source) || membersFinal.some((m) => m.type.includes('UUID'))) imports.add('java.util.UUID')
   if (/\bInstant\b/.test(source) || membersFinal.some((m) => m.type.includes('Instant'))) imports.add('java.time.Instant')
   if (/\bList\b/.test(source) || membersFinal.some((m) => m.type.includes('List'))) imports.add('java.util.List')
-  if (/\bRetellingStatus\b/.test(source)) imports.add('ru.dndmemory.domain.RetellingStatus')
+  if (/\bRetellingStatus\b/.test(source) || membersFinal.some((m) => m.type === 'RetellingStatus')) imports.add('ru.dndmemory.domain.RetellingStatus')
+  if (/\bMemberRole\b/.test(source) || membersFinal.some((m) => m.type === 'MemberRole')) imports.add('ru.dndmemory.domain.MemberRole')
+  if (/\bMemberStatus\b/.test(source) || membersFinal.some((m) => m.type === 'MemberStatus')) imports.add('ru.dndmemory.domain.MemberStatus')
   const body = `package ru.dndmemory.domain.entity;\n\n${[...imports].map((i) => `import ${i};`).join('\n')}\n\n@Entity(name = ${name}.ENTITY_NAME)\n@Table(name = ${name}.TABLE_NAME)\n@Access(AccessType.FIELD)\npublic class ${name}Impl implements ${name} {\n\n${fields.join('\n\n')}\n\n    public ${name}Impl() {\n    }\n\n${methods.join('\n\n')}\n}\n`
   fs.mkdirSync(outDir, { recursive: true })
   fs.writeFileSync(path.join(outDir, `${name}Impl.java`), body)

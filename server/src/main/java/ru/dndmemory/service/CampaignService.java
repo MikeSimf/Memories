@@ -3,15 +3,18 @@ package ru.dndmemory.service;
 import lombok.RequiredArgsConstructor;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
-import ru.dndmemory.domain.Campaign;
+import ru.dndmemory.domain.entity.Campaign;
+import ru.dndmemory.domain.entity.CampaignImpl;
 import ru.dndmemory.domain.ChangeOp;
-import ru.dndmemory.domain.Member;
+import ru.dndmemory.domain.entity.Member;
+import ru.dndmemory.domain.entity.MemberImpl;
 import ru.dndmemory.domain.MemberRole;
 import ru.dndmemory.domain.MemberStatus;
 import ru.dndmemory.domain.ObjectType;
 import ru.dndmemory.domain.entity.Retelling;
 import ru.dndmemory.domain.entity.RetellingImpl;
-import ru.dndmemory.domain.User;
+import ru.dndmemory.domain.entity.User;
+import ru.dndmemory.domain.entity.UserImpl;
 import ru.dndmemory.repo.CampaignRepository;
 import ru.dndmemory.repo.CharacterRepository;
 import ru.dndmemory.repo.HeroRepository;
@@ -59,7 +62,7 @@ public class CampaignService {
             List<Campaign> all = campaignRepository.findAllByDeletedFalseOrderByUpdatedAtDesc();
             List<CampaignDtos.CampaignSummaryDto> result = new ArrayList<>();
             for (Campaign campaign : all) {
-                Member synthetic = new Member();
+                Member synthetic = new MemberImpl();
                 synthetic.setId(new UUID(0L, 0L));
                 synthetic.setCampaignId(campaign.getId());
                 synthetic.setUserId(userId);
@@ -95,7 +98,7 @@ public class CampaignService {
 
     @Transactional
     public CampaignDtos.CampaignDetailDto create(UUID userId, CampaignDtos.CreateCampaignRequest request) {
-        Campaign campaign = new Campaign();
+        Campaign campaign = new CampaignImpl();
         campaign.setId(UUID.randomUUID());
         campaign.setTitle(request.getTitle().trim());
         campaign.setDescription(request.getDescription());
@@ -105,9 +108,9 @@ public class CampaignService {
         // ВАЖНО: у сущности уже задан @Id, поэтому Spring Data вызывает merge и возвращает
         // УПРАВЛЯЕМУЮ копию. Исходный объект остаётся отсоединённым, и правки после save()
         // (в частности увеличение revision в ChangeRecorder) до базы не доходят.
-        campaign = campaignRepository.save(campaign);
+        campaign = campaignRepository.save((CampaignImpl) campaign);
 
-        Member owner = new Member();
+        Member owner = new MemberImpl();
         owner.setId(UUID.randomUUID());
         owner.setCampaignId(campaign.getId());
         owner.setUserId(userId);
@@ -115,7 +118,7 @@ public class CampaignService {
         owner.setStatus(MemberStatus.ACTIVE);
         owner.setCreatedAt(Instant.now());
         owner.setUpdatedAt(Instant.now());
-        owner = memberRepository.save(owner);
+        owner = memberRepository.save((MemberImpl) owner);
 
         // ссылка нужна финальной: payload для журнала собирается в лямбде
         Campaign created = campaign;

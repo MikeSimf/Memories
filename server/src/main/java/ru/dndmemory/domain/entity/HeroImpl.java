@@ -64,7 +64,7 @@ public class HeroImpl implements Hero {
     private Boolean alive;
 
     @Column(length = 16, nullable = false)
-    private String gender = "\"unknown\"";
+    private String gender = "unknown";
 
     @Column(length = 16)
     private String color;

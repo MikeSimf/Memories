@@ -6,7 +6,8 @@ import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 import ru.dndmemory.config.AppProperties;
 import ru.dndmemory.domain.PasswordResetRequest;
-import ru.dndmemory.domain.User;
+import ru.dndmemory.domain.entity.User;
+import ru.dndmemory.domain.entity.UserImpl;
 import ru.dndmemory.repo.PasswordResetRepository;
 import ru.dndmemory.repo.RefreshTokenRepository;
 import ru.dndmemory.repo.UserRepository;
@@ -120,7 +121,7 @@ public class PasswordResetService {
                 .orElseThrow(ApiException::resetInvalid);
         user.setPasswordHash(passwordEncoder.encode(newPassword));
         user.setUpdatedAt(Instant.now());
-        userRepository.save(user);
+        userRepository.save((UserImpl) user);
 
         request.setUsed(true);
         passwordResetRepository.save(request);

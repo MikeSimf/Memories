@@ -40,7 +40,7 @@ public class AdminSystemController {
             @AuthenticationPrincipal UserPrincipal principal) {
         requireAdmin(principal);
         java.util.List<java.util.Map<String, Object>> result = new java.util.ArrayList<>();
-        for (ru.dndmemory.domain.User user : userRepository.findAll()) {
+        for (ru.dndmemory.domain.entity.User user : userRepository.findAll()) {
             java.util.Map<String, Object> row = new java.util.LinkedHashMap<>();
             row.put("id", user.getId());
             row.put("login", user.getLogin());

@@ -4,16 +4,17 @@ import org.springframework.data.jpa.repository.JpaRepository;
 import org.springframework.data.jpa.repository.Lock;
 import org.springframework.data.jpa.repository.Query;
 import org.springframework.data.repository.query.Param;
-import ru.dndmemory.domain.Campaign;
+import ru.dndmemory.domain.entity.Campaign;
+import ru.dndmemory.domain.entity.CampaignImpl;
 
 import javax.persistence.LockModeType;
 import java.util.List;
 import java.util.Optional;
 import java.util.UUID;
 
-public interface CampaignRepository extends JpaRepository<Campaign, UUID> {
+public interface CampaignRepository extends JpaRepository<CampaignImpl, UUID> {
 
-    Optional<Campaign> findByIdAndDeletedFalse(UUID id);
+    Optional<CampaignImpl> findByIdAndDeletedFalse(UUID id);
 
     List<Campaign> findAllByIdInAndDeletedFalse(List<UUID> ids);
 

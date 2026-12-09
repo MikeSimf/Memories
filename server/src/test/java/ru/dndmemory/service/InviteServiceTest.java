@@ -4,9 +4,11 @@ import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.DisplayName;
 import org.junit.jupiter.api.Test;
 import ru.dndmemory.config.AppProperties;
-import ru.dndmemory.domain.Campaign;
+import ru.dndmemory.domain.entity.Campaign;
+import ru.dndmemory.domain.entity.CampaignImpl;
 import ru.dndmemory.domain.Invite;
-import ru.dndmemory.domain.Member;
+import ru.dndmemory.domain.entity.Member;
+import ru.dndmemory.domain.entity.MemberImpl;
 import ru.dndmemory.domain.MemberRole;
 import ru.dndmemory.repo.CampaignRepository;
 import ru.dndmemory.repo.HeroRepository;
@@ -63,7 +65,7 @@ class InviteServiceTest {
     }
 
     private Campaign campaign() {
-        Campaign campaign = new Campaign();
+        Campaign campaign = new CampaignImpl();
         campaign.setId(campaignId);
         campaign.setTitle("Курс на Фандалин");
         campaign.setRevision(5);
@@ -102,7 +104,7 @@ class InviteServiceTest {
         when(inviteRepository.findByToken("ABCDEFGH")).thenReturn(Optional.of(invite));
         when(campaignRepository.findForUpdate(campaignId)).thenReturn(Optional.of(campaign()));
         when(memberRepository.findByCampaignIdAndUserId(any(), any())).thenReturn(Optional.empty());
-        when(memberRepository.save(any(Member.class))).thenAnswer(invocation -> invocation.getArgument(0));
+        when(memberRepository.save(any(MemberImpl.class))).thenAnswer(invocation -> invocation.getArgument(0));
 
         UUID userId = UUID.randomUUID();
         InviteDtos.AcceptInviteResponse response = service.accept("abcdefgh", userId);

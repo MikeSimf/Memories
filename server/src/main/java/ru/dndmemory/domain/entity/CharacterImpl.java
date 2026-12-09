@@ -57,7 +57,7 @@ public class CharacterImpl implements Character {
     private Boolean alive = true;
 
     @Column(length = 16, nullable = false)
-    private String gender = "\"unknown\"";
+    private String gender = "unknown";
 
     @Column(name = "short_description", columnDefinition = "text")
     private String shortDescription;
